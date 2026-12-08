@@ -22,18 +22,21 @@ jobs:
 
       - name: Pre-instalar SDK Build-Tools estables
         run: |
-          export PATH=$PATH:~/.local/bin
-          # Crear el directorio del SDK de Buildozer
-          mkdir -p ~/.buildozer/android/platform/android-sdk
-          # Descargar cmdline-tools si no existe
-          if [ ! -d "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools" ]; then
-            wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
-            unzip -q /tmp/cmdline-tools.zip -d /tmp/
-            mkdir -p ~/.buildozer/android/platform/android-sdk/cmdline-tools
-            mv /tmp/cmdline-tools ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest
-          fi
+          export SDK_ROOT=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK_ROOT/cmdline-tools
+          
+          # Descargar e instalar cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/
+          mv /tmp/cmdline-tools $SDK_ROOT/cmdline-tools/latest
+          
+          # Crear el enlace simbólico que Buildozer espera
+          mkdir -p $SDK_ROOT/tools/bin
+          ln -sf $SDK_ROOT/cmdline-tools/latest/bin/sdkmanager $SDK_ROOT/tools/bin/sdkmanager
+          
           # Aceptar licencias e instalar build-tools 35.0.0
-          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;35.0.0" > /dev/null 2>&1 || true
+          yes | $SDK_ROOT/tools/bin/sdkmanager --sdk_root=$SDK_ROOT --licenses > /dev/null 2>&1 || true
+          yes | $SDK_ROOT/tools/bin/sdkmanager --sdk_root=$SDK_ROOT "platform-tools" "build-tools;35.0.0" "platforms;android-35" > /dev/null 2>&1 || true
 
       - name: Construir el APK con Buildozer
         run: |
