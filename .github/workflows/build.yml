@@ -1,0 +1,25 @@
+yaml
+
+name: Build APK
+on: [push]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build with Buildozer
+        uses: ArtemSBulatov/run-buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: TTS-Mexico-APK
+          path: bin/*.apk
+
+
