@@ -1,5 +1,4 @@
 from flask import Flask, render_template, request, jsonify, send_from_directory
-import edge_tts
 import asyncio
 import re
 import uuid
@@ -30,6 +29,8 @@ def extraer_expresiones(texto):
     return texto_limpio, expresiones
 
 async def generar_mp3(texto, voz, rate, pitch, salida):
+    # IMPORTANTE: Importar edge_tts aquí adentro para que la app no se cierre al abrir
+    import edge_tts
     communicate = edge_tts.Communicate(texto, voz, rate=rate, pitch=pitch)
     await communicate.save(salida)
 
@@ -81,4 +82,3 @@ def serve_audio(filename):
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=False)
-
