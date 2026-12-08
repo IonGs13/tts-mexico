@@ -10,3 +10,8 @@ orientation = portrait
 fullscreen = 1
 android.permissions = INTERNET
 android.archs = arm64-v8a
+
+# Fijar versiones estables para evitar errores de compilación
+android.build_tools_version = 35.0.0
+android.skip_update = True
+p4a.branch = v2024.01.21
