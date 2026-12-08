@@ -1,5 +1,3 @@
-ini
-
 [app]
 title = TTS México
 package.name = ttsmexico
