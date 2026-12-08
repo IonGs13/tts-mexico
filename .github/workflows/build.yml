@@ -18,11 +18,25 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip3 install --user --upgrade Cython==0.29.33 virtualenv
+          pip3 install --user --upgrade Cython==0.29.33 virtualenv buildozer
+
+      - name: Pre-instalar SDK Build-Tools estables
+        run: |
+          export PATH=$PATH:~/.local/bin
+          # Crear el directorio del SDK de Buildozer
+          mkdir -p ~/.buildozer/android/platform/android-sdk
+          # Descargar cmdline-tools si no existe
+          if [ ! -d "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools" ]; then
+            wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/
+            mkdir -p ~/.buildozer/android/platform/android-sdk/cmdline-tools
+            mv /tmp/cmdline-tools ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest
+          fi
+          # Aceptar licencias e instalar build-tools 35.0.0
+          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;35.0.0" > /dev/null 2>&1 || true
 
       - name: Construir el APK con Buildozer
         run: |
-          pip3 install --user buildozer
           export PATH=$PATH:~/.local/bin
           buildozer -v android debug
 

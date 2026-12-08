@@ -11,7 +11,7 @@ fullscreen = 1
 android.permissions = INTERNET
 android.archs = arm64-v8a
 
-# Configuración para instalar build-tools estables automáticamente
-android.accept_sdk_license = True
-android.build_tools_version = 34.0.0
+# Fijar versiones estables y evitar que Buildozer intente actualizar a versiones inestables
+android.build_tools_version = 35.0.0
+android.skip_update = True
 p4a.branch = v2024.01.21
