@@ -13,9 +13,9 @@ fullscreen = 1
 android.permissions = INTERNET, ACCESS_NETWORK_STATE, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE, MANAGE_EXTERNAL_STORAGE
 android.archs = arm64-v8a, armeabi-v7a
 
-# --- LA SOLUCIÓN AL ERROR ---
-# Inyectar el archivo de seguridad de red y forzar el tráfico HTTP
-android.add_manifest_replacement = android:networkSecurityConfig="@xml/network_security_config", android:usesCleartextTraffic="true"
+# --- SOLUCIÓN DEFINITIVA ---
+# Inyecta el atributo directamente en la etiqueta <application>
+android.extra_manifest_application_arguments = ./extra_manifest_application_arguments.xml
 
 android.api = 33
 android.ndk = 25b

@@ -1,3 +1,9 @@
+
+
+
+
+
+
 name: Build APK
 on: [push]
 
@@ -33,12 +39,12 @@ jobs:
           ln -sf $SDK_ROOT/cmdline-tools/latest/bin/sdkmanager $SDK_ROOT/tools/bin/sdkmanager
           
           yes | $SDK_ROOT/tools/bin/sdkmanager --sdk_root=$SDK_ROOT --licenses > /dev/null 2>&1 || true
-          # Instalamos API 33 (la que pide Buildozer) y API 35 (por compatibilidad)
           yes | $SDK_ROOT/tools/bin/sdkmanager --sdk_root=$SDK_ROOT "platform-tools" "build-tools;35.0.0" "platforms;android-33" "platforms;android-35" > /dev/null 2>&1 || true
 
       - name: Construir el APK con Buildozer
         run: |
           export PATH=$PATH:~/.local/bin
+          rm -rf .buildozer
           buildozer -v android debug
 
       - name: Subir el APK
