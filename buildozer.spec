@@ -15,8 +15,8 @@ android.permissions = INTERNET, ACCESS_NETWORK_STATE, WRITE_EXTERNAL_STORAGE, RE
 android.archs = arm64-v8a, armeabi-v7a
 
 # --- LA SOLUCIÓN AL ERROR DE PANTALLA ---
-# Le dice a Android que permita conexiones HTTP locales (sin HTTPS)
-android.add_manifest_replacement = android:usesCleartextTraffic="true"
+# Le dice a Buildozer que use el archivo que creaste en el Paso 1
+android.extra_manifest_application_arguments = ./extra_manifest.xml
 
 # Configuración para Android
 android.api = 33
