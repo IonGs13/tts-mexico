@@ -5,7 +5,13 @@ import uuid
 import os
 
 app = Flask(__name__)
-AUDIO_DIR = 'audio'
+
+# Detectar si estamos en Android y usar su carpeta privada segura
+if 'ANDROID_ARGUMENT' in os.environ:
+    AUDIO_DIR = os.path.join(os.environ['ANDROID_PRIVATE'], 'audio')
+else:
+    AUDIO_DIR = 'audio'
+
 os.makedirs(AUDIO_DIR, exist_ok=True)
 
 VOCES_MX = {
@@ -29,7 +35,6 @@ def extraer_expresiones(texto):
     return texto_limpio, expresiones
 
 async def generar_mp3(texto, voz, rate, pitch, salida):
-    # IMPORTANTE: Importar edge_tts aquí adentro para que la app no se cierre al abrir
     import edge_tts
     communicate = edge_tts.Communicate(texto, voz, rate=rate, pitch=pitch)
     await communicate.save(salida)

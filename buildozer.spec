@@ -8,7 +8,7 @@ version = 1.0
 requirements = python3,kivy,flask,openssl,pyjnius,android,edge-tts
 orientation = portrait
 fullscreen = 1
-android.permissions = INTERNET
+android.permissions = INTERNET, ACCESS_NETWORK_STATE, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE, MANAGE_EXTERNAL_STORAGE
 android.archs = arm64-v8a, armeabi-v7a
 
 # Fijar API y NDK estables
