@@ -14,6 +14,10 @@ fullscreen = 1
 android.permissions = INTERNET, ACCESS_NETWORK_STATE, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE, MANAGE_EXTERNAL_STORAGE
 android.archs = arm64-v8a, armeabi-v7a
 
+# --- LA SOLUCIÓN AL ERROR DE PANTALLA ---
+# Le dice a Android que permita conexiones HTTP locales (sin HTTPS)
+android.add_manifest_replacement = android:usesCleartextTraffic="true"
+
 # Configuración para Android
 android.api = 33
 android.ndk = 25b
