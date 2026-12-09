@@ -1,3 +1,6 @@
+
+
+
 [app]
 title = TTS México
 package.name = ttsmexico
@@ -14,9 +17,9 @@ fullscreen = 1
 android.permissions = INTERNET, ACCESS_NETWORK_STATE, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE, MANAGE_EXTERNAL_STORAGE
 android.archs = arm64-v8a, armeabi-v7a
 
-# --- LA SOLUCIÓN AL ERROR DE PANTALLA ---
-# Le dice a Buildozer que use el archivo que creaste en el Paso 1
-android.extra_manifest_application_arguments = ./extra_manifest.xml
+# --- LA SOLUCIÓN AL ERROR DE PANTALLA (Nativa) ---
+android.manifest.usesCleartextTraffic = True
+android.manifest.application_attributes = android:usesCleartextTraffic="true"
 
 # Configuración para Android
 android.api = 33
