@@ -3,17 +3,21 @@ import asyncio
 import re
 import uuid
 import os
-import time # IMPORTANTE para las fechas de los archivos
+import time
+import shutil
 
 app = Flask(__name__)
 
-# Detectar si estamos en Android y usar su carpeta privada segura
+# Carpeta privada (archivos temporales)
 if 'ANDROID_ARGUMENT' in os.environ:
     AUDIO_DIR = os.path.join(os.environ['ANDROID_PRIVATE'], 'audio')
 else:
     AUDIO_DIR = 'audio'
-
 os.makedirs(AUDIO_DIR, exist_ok=True)
+
+# Carpeta pública (archivos guardados por el usuario)
+SAVED_DIR = '/storage/emulated/0/NarrIA_list'
+os.makedirs(SAVED_DIR, exist_ok=True)
 
 VOCES_MX = {
     "femenina": "es-MX-DaliaNeural",
@@ -82,27 +86,68 @@ def generate():
 
     return jsonify({'url': f'/audio/{filename}', 'filename': filename})
 
+# Servir audio temporal (para el reproductor principal)
 @app.route('/audio/<filename>')
 def serve_audio(filename):
     return send_from_directory(AUDIO_DIR, filename)
 
-# RUTA PARA LISTAR LOS AUDIOS
+# Servir audio guardado (para la lista de descargas)
+@app.route('/saved_audio/<filename>')
+def serve_saved_audio(filename):
+    return send_from_directory(SAVED_DIR, filename)
+
+# Listar SOLO los audios guardados en NarrIA_list
 @app.route('/listar_audios')
 def listar_audios():
     try:
-        archivos = [f for f in os.listdir(AUDIO_DIR) if f.endswith('.mp3')]
-        archivos.sort(key=lambda x: os.path.getmtime(os.path.join(AUDIO_DIR, x)), reverse=True)
+        archivos = [f for f in os.listdir(SAVED_DIR) if f.endswith('.mp3')]
+        archivos.sort(key=lambda x: os.path.getmtime(os.path.join(SAVED_DIR, x)), reverse=True)
         resultado = []
         for f in archivos:
             try:
-                filepath = os.path.join(AUDIO_DIR, f)
+                filepath = os.path.join(SAVED_DIR, f)
                 size_kb = round(os.path.getsize(filepath) / 1024, 1)
                 fecha = time.strftime('%d/%m/%Y %H:%M', time.localtime(os.path.getmtime(filepath)))
                 resultado.append({'nombre': f, 'tamano': f"{size_kb} KB", 'fecha': fecha})
             except Exception:
-                # Si un archivo da error, lo saltamos en lugar de romper toda la lista
-                resultado.append({'nombre': f, 'tamano': 'Desconocido', 'fecha': 'Desconocida'})
+                pass
         return jsonify(resultado)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# Guardar archivo
+@app.route('/descargar_mp3', methods=['POST'])
+def descargar_mp3():
+    data = request.get_json()
+    filename = data.get('filename')
+    nuevo_nombre = data.get('nuevo_nombre', 'audio_narria.mp3')
+
+    if not filename:
+        return jsonify({'error': 'No se especificó el archivo original'}), 400
+
+    nuevo_nombre = re.sub(r'[^\w\s-]', '', nuevo_nombre).strip()
+    if not nuevo_nombre.endswith('.mp3'):
+        nuevo_nombre += '.mp3'
+
+    origen = os.path.join(AUDIO_DIR, filename)
+    if not os.path.exists(origen):
+        return jsonify({'error': 'El archivo original no existe'}), 404
+
+    try:
+        ruta_destino = os.path.join(SAVED_DIR, nuevo_nombre)
+        shutil.copy(origen, ruta_destino)
+        return jsonify({'success': True, 'ruta': ruta_destino})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# NUEVA RUTA: Borrar caché de archivos temporales
+@app.route('/borrar_cache', methods=['POST'])
+def borrar_cache():
+    try:
+        archivos = [f for f in os.listdir(AUDIO_DIR) if f.endswith('.mp3')]
+        for f in archivos:
+            os.remove(os.path.join(AUDIO_DIR, f))
+        return jsonify({'success': True, 'mensaje': 'Caché eliminada'})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
