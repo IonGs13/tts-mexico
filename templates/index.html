@@ -69,34 +69,19 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 /* Descargas y Ajustes */
 .empty-state { text-align: center; color: var(--text-muted); margin-top: 50px; }
 .empty-state svg { width: 60px; height: 60px; color: #CBD5E1; margin-bottom: 15px; }
-
-/* TARJETA DE AUDIO ACTUALIZADA */
 .audio-card { background: #FFF; border-radius: 15px; padding: 15px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 10px; }
 .audio-card-header { display: flex; justify-content: space-between; align-items: center; }
 .audio-name { font-weight: 600; color: var(--text-main); font-size: 0.95rem; }
 .audio-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
-
-/* Botón de 3 puntos personalizado */
-.btn-3-dots {
-  background: transparent; border: none; width: 32px; height: 32px;
-  border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  color: var(--text-muted); cursor: pointer; transition: background 0.2s;
-}
+.btn-3-dots { background: transparent; border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-muted); cursor: pointer; transition: background 0.2s; }
 .btn-3-dots:active { background: #F1F5F9; }
 .btn-3-dots svg { width: 20px; height: 20px; }
 
-/* Ajustes */
 .settings-card { background: #FFF; border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); text-align: center; }
 .settings-card h2 { font-size: 1.2rem; margin-bottom: 10px; color: var(--primary); }
 .settings-card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.5; }
 .settings-divider { height: 1px; background: var(--border-color); margin: 15px 0; }
-
-.btn-danger {
-  width: 100%; padding: 14px; background: var(--danger-light); color: var(--danger);
-  border: 1px solid #FCA5A5; border-radius: 15px; font-weight: 600; font-size: 0.95rem;
-  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-  transition: background 0.2s;
-}
+.btn-danger { width: 100%; padding: 14px; background: var(--danger-light); color: var(--danger); border: 1px solid #FCA5A5; border-radius: 15px; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
 .btn-danger:active { background: #FEE2E2; }
 .btn-danger svg { width: 20px; height: 20px; }
 
@@ -109,7 +94,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 /* Modales generales */
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 .modal-overlay.active { opacity: 1; pointer-events: auto; }
-.modal-content { background: #FFF; width: 90%; max-width: 400px; border-radius: 25px; padding: 25px 20px; transform: translateY(20px); transition: transform 0.3s; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+.modal-content { background: #FFF; width: 90%; max-width: 400px; border-radius: 25px; padding: 25px 20px; transform: translateY(20px); transition: transform 0.3s; box-shadow: 0 10px 40px rgba(0,0,0,0.2); max-height: 80vh; overflow-y: auto; }
 .modal-overlay.active .modal-content { transform: translateY(0); }
 .modal-title { font-size: 1.2rem; font-weight: 700; text-align: center; margin-bottom: 15px; color: var(--text-main); }
 .input-name { width: 100%; padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 1rem; outline: none; margin-bottom: 20px; background: #F8FAFC; }
@@ -130,10 +115,10 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 .option-item.danger:active { background: var(--danger-light); }
 
 /* Modales de Voces */
-.voice-option { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-radius: 15px; margin-bottom: 10px; background: #F8FAFC; border: 2px solid transparent; cursor: pointer; }
+.voice-option { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; border-radius: 12px; margin-bottom: 8px; background: #F8FAFC; border: 2px solid transparent; cursor: pointer; }
 .voice-option.selected { border-color: var(--primary); background: var(--primary-light); }
-.voice-name { font-size: 1rem; font-weight: 600; }
-.voice-desc { font-size: 0.8rem; color: var(--text-muted); }
+.voice-name { font-size: 0.95rem; font-weight: 600; }
+.voice-desc { font-size: 0.75rem; color: var(--text-muted); }
 .check-icon { width: 20px; height: 20px; color: var(--primary); opacity: 0; }
 .voice-option.selected .check-icon { opacity: 1; }
 </style>
@@ -144,7 +129,9 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
   
   <div id="view-inicio" class="view active">
     <div class="header-title"><h1>NarrIA</h1><p>Tu narradora con inteligencia artificial</p></div>
-    <div class="text-box"><textarea id="texto" placeholder="Escribe o pega tu texto aquí..."></textarea></div>
+    <div class="text-box">
+      <textarea id="texto" placeholder="Escribe aquí...&#10;&#10;💡 Tip: Para diálogos, usa:&#10;Dalia: Hola, ¿cómo estás?&#10;Jorge: Muy bien, gracias."></textarea>
+    </div>
     <div class="expresiones">
       <span class="chip" data-expr="feliz">[feliz]</span>
       <span class="chip" data-expr="triste">[triste]</span>
@@ -154,11 +141,10 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
     </div>
     <div class="controls-row">
       <div class="control-item" id="btn-abrir-voces">
-        <label>Voz</label>
-        <div class="value-display" id="voz-display">Dalia (F)</div>
+        <label>Voz Principal</label>
+        <div class="value-display" id="voz-display">Dalia (MX)</div>
         <select id="voz">
-          <option value="femenina">Dalia (F)</option>
-          <option value="masculina">Jorge (M)</option>
+          <option value="femenina">Dalia (MX)</option>
         </select>
       </div>
       <div class="control-item" style="cursor:default;">
@@ -186,7 +172,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
   <div id="view-ajustes" class="view">
     <div class="header-title"><h1>Ajustes</h1><p>Información y mantenimiento</p></div>
     <div class="settings-card">
-      <h2>NarrIA v1.8</h2>
+      <h2>NarrIA v1.9</h2>
       <p>Genera voces realistas en español de México usando Inteligencia Artificial.</p>
       <div class="settings-divider"></div>
       <p style="text-align:left; margin-bottom:10px;"><strong>Almacenamiento</strong></p>
@@ -231,19 +217,16 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
   <div class="modal-content">
     <div class="modal-title" id="opciones-titulo" style="margin-bottom:20px; word-break:break-all;">Audio.mp3</div>
     
-    <!-- Botón Compartir -->
     <div class="option-item" id="opt-compartir">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
       <span>Compartir</span>
     </div>
 
-    <!-- Botón Velocidad -->
     <div class="option-item" id="opt-velocidad">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
       <span>Velocidad: <span id="velocidad-actual">1x</span></span>
     </div>
 
-    <!-- Botón Eliminar -->
     <div class="option-item danger" id="opt-eliminar">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
       <span>Eliminar</span>
@@ -255,17 +238,52 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
   </div>
 </div>
 
-<!-- MODAL VOCES -->
+<!-- MODAL VOCES (LISTA COMPLETA) -->
 <div class="modal-overlay" id="voice-modal">
   <div class="modal-content">
-    <div class="voice-option selected" data-value="femenina" data-name="Dalia (F)">
-      <div><div class="voice-name">Dalia</div><div class="voice-desc">Voz femenina mexicana</div></div>
+    <div class="modal-title">Selecciona una voz</div>
+    
+    <div class="voice-option selected" data-value="femenina" data-name="Dalia (MX)">
+      <div><div class="voice-name">Dalia</div><div class="voice-desc">México - Femenina</div></div>
       <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
     </div>
-    <div class="voice-option" data-value="masculina" data-name="Jorge (M)">
-      <div><div class="voice-name">Jorge</div><div class="voice-desc">Voz masculina mexicana</div></div>
+    <div class="voice-option" data-value="masculina" data-name="Jorge (MX)">
+      <div><div class="voice-name">Jorge</div><div class="voice-desc">México - Masculina</div></div>
       <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
     </div>
+    <div class="voice-option" data-value="espana_f" data-name="Elvira (ES)">
+      <div><div class="voice-name">Elvira</div><div class="voice-desc">España - Femenina</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="voice-option" data-value="espana_m" data-name="Alvaro (ES)">
+      <div><div class="voice-name">Alvaro</div><div class="voice-desc">España - Masculina</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="voice-option" data-value="colombia_f" data-name="Salomé (CO)">
+      <div><div class="voice-name">Salomé</div><div class="voice-desc">Colombia - Femenina</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="voice-option" data-value="argentina_m" data-name="Tomás (AR)">
+      <div><div class="voice-name">Tomás</div><div class="voice-desc">Argentina - Masculina</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="voice-option" data-value="peru_f" data-name="Camila (PE)">
+      <div><div class="voice-name">Camila</div><div class="voice-desc">Perú - Femenina</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="voice-option" data-value="chile_f" data-name="Catalina (CL)">
+      <div><div class="voice-name">Catalina</div><div class="voice-desc">Chile - Femenina</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="voice-option" data-value="venezuela_f" data-name="Paola (VE)">
+      <div><div class="voice-name">Paola</div><div class="voice-desc">Venezuela - Femenina</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="voice-option" data-value="usa_f" data-name="Paloma (US)">
+      <div><div class="voice-name">Paloma</div><div class="voice-desc">EE.UU. - Femenina</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+
   </div>
 </div>
 
@@ -279,7 +297,6 @@ const resultado = document.getElementById('resultado');
 const player = document.getElementById('player');
 const btnDescargar = document.getElementById('btn-descargar');
 
-// Variables globales para las opciones del audio
 let audioSeleccionado = null;
 let elementoAudioSeleccionado = null;
 const modalOpciones = document.getElementById('modal-opciones-audio');
@@ -448,10 +465,7 @@ document.getElementById('opt-compartir').addEventListener('click', async () => {
   if (!audioSeleccionado) return;
   
   try {
-    // Intentamos usar la API nativa de compartir de Android WebView
     const url = window.location.origin + '/saved_audio/' + audioSeleccionado;
-    
-    // Fetch para obtener el archivo como Blob
     const response = await fetch(url);
     const blob = await response.blob();
     const file = new File([blob], audioSeleccionado, { type: 'audio/mp3' });
@@ -476,7 +490,6 @@ document.getElementById('opt-compartir').addEventListener('click', async () => {
 document.getElementById('opt-velocidad').addEventListener('click', () => {
   if (!elementoAudioSeleccionado) return;
 
-  // Lógica simple: 1x -> 1.5x -> 2x -> 1x
   let rate = elementoAudioSeleccionado.playbackRate;
   if (rate === 1) rate = 1.5;
   else if (rate === 1.5) rate = 2;
@@ -503,13 +516,13 @@ document.getElementById('opt-eliminar').addEventListener('click', async () => {
     if (!resp.ok) throw new Error(data.error || 'Error al eliminar');
 
     modalOpciones.classList.remove('active');
-    cargarAudios(); // Recargar la lista
+    cargarAudios();
   } catch (error) {
     alert('Error al eliminar: ' + error.message);
   }
 });
 
-// --- CARGAR LISTA (SOLO GUARDADOS) ---
+// --- CARGAR LISTA ---
 async function cargarAudios() {
   const contenedor = document.getElementById('lista-audios');
   contenedor.innerHTML = '<p style="text-align:center; color:gray;">Cargando audios...</p>';
@@ -527,7 +540,6 @@ async function cargarAudios() {
 
     let html = '';
     audios.forEach(audio => {
-      // Generamos la tarjeta con nuestro botón personalizado de 3 puntos
       html += `
         <div class="audio-card">
           <div class="audio-card-header">

@@ -14,7 +14,6 @@ else:
     AUDIO_DIR = 'audio'
 os.makedirs(AUDIO_DIR, exist_ok=True)
 
-# Carpeta pública segura
 SAVED_DIR = '/storage/emulated/0/Download/NarrIA_list'
 try:
     os.makedirs(SAVED_DIR, exist_ok=True)
@@ -22,9 +21,32 @@ except Exception:
     SAVED_DIR = os.path.join(AUDIO_DIR, 'NarrIA_list')
     os.makedirs(SAVED_DIR, exist_ok=True)
 
-VOCES_MX = {
+# Diccionario con TODAS las voces disponibles
+VOCES_DISPONIBLES = {
     "femenina": "es-MX-DaliaNeural",
-    "masculina": "es-MX-JorgeNeural"
+    "masculina": "es-MX-JorgeNeural",
+    "espana_f": "es-ES-ElviraNeural",
+    "espana_m": "es-ES-AlvaroNeural",
+    "colombia_f": "es-CO-SalomeNeural",
+    "argentina_m": "es-AR-TomasNeural",
+    "peru_f": "es-PE-CamilaNeural",
+    "chile_f": "es-CL-CatalinaNeural",
+    "venezuela_f": "es-VE-PaolaNeural",
+    "usa_f": "es-US-PalomaNeural"
+}
+
+# Nombres amigables para el modo diálogo
+NOMBRES_DIALOGO = {
+    "dalia": "femenina",
+    "jorge": "masculina",
+    "elvira": "espana_f",
+    "alvaro": "espana_m",
+    "salome": "colombia_f",
+    "tomas": "argentina_m",
+    "camila": "peru_f",
+    "catalina": "chile_f",
+    "paola": "venezuela_f",
+    "paloma": "usa_f"
 }
 
 EXPRESIONES = {
@@ -42,9 +64,9 @@ def extraer_expresiones(texto):
     texto_limpio = re.sub(patron, '', texto).strip()
     return texto_limpio, expresiones
 
-async def generar_mp3(texto, voz, rate, pitch, salida):
+async def generar_fragmento(texto, voz_id, rate, pitch, salida):
     import edge_tts
-    communicate = edge_tts.Communicate(texto, voz, rate=rate, pitch=pitch)
+    communicate = edge_tts.Communicate(texto, voz_id, rate=rate, pitch=pitch)
     await communicate.save(salida)
 
 @app.route('/')
@@ -55,39 +77,67 @@ def index():
 def generate():
     data = request.get_json()
     texto = data.get('texto', '').strip()
-    voz = data.get('voz', 'femenina')
+    voz_defecto = data.get('voz', 'femenina')
     duracion = data.get('duracion')
 
     if not texto:
         return jsonify({'error': 'Texto vacío'}), 400
 
-    texto_limpio, expresiones = extraer_expresiones(texto)
-    if not texto_limpio:
-        return jsonify({'error': 'El texto solo contiene etiquetas'}), 400
+    lineas = [l.strip() for l in texto.split('\n') if l.strip()]
+    fragmentos = []
+    
+    for linea in lineas:
+        voz_actual = voz_defecto
+        texto_actual = linea
+        
+        # Buscar si la línea es un diálogo (Nombre: Texto)
+        match = re.match(r'^([a-zA-ZáéíóúÁÉÍÓÚñÑ]+)\s*:\s*(.*)$', linea)
+        if match:
+            nombre_voz = match.group(1).lower()
+            if nombre_voz in NOMBRES_DIALOGO:
+                voz_actual = NOMBRES_DIALOGO[nombre_voz]
+                texto_actual = match.group(2)
 
-    expr = expresiones[0] if expresiones else 'neutral'
-    ajustes = EXPRESIONES.get(expr, EXPRESIONES['neutral'])
-    rate = ajustes['rate']
-    pitch = ajustes['pitch']
+        if not texto_actual: continue
 
-    if duracion:
-        palabras = len(texto_limpio.split())
-        duracion_estimada = palabras / 3.0
-        factor = duracion_estimada / float(duracion)
-        porcentaje = int((factor - 1) * 100)
-        porcentaje = max(-50, min(50, porcentaje))
-        rate = f"{porcentaje:+d}%"
+        texto_limpio, expresiones = extraer_expresiones(texto_actual)
+        if not texto_limpio: continue
 
-    voz_id = VOCES_MX.get(voz, VOCES_MX['femenina'])
-    filename = f"{uuid.uuid4().hex[:8]}.mp3"
-    filepath = os.path.join(AUDIO_DIR, filename)
+        expr = expresiones[0] if expresiones else 'neutral'
+        ajustes = EXPRESIONES.get(expr, EXPRESIONES['neutral'])
+        
+        fragmentos.append({
+            'texto': texto_limpio,
+            'voz': VOCES_DISPONIBLES.get(voz_actual, VOCES_DISPONIBLES['femenina']),
+            'rate': ajustes['rate'],
+            'pitch': ajustes['pitch']
+        })
+
+    if not fragmentos:
+        return jsonify({'error': 'El texto no contiene diálogos válidos o texto para leer'}), 400
+
+    filename_final = f"{uuid.uuid4().hex[:8]}.mp3"
+    filepath_final = os.path.join(AUDIO_DIR, filename_final)
+    archivos_temporales = []
 
     try:
-        asyncio.run(generar_mp3(texto_limpio, voz_id, rate, pitch, filepath))
+        for i, frag in enumerate(fragmentos):
+            temp_filename = f"temp_{uuid.uuid4().hex[:6]}.mp3"
+            temp_filepath = os.path.join(AUDIO_DIR, temp_filename)
+            
+            asyncio.run(generar_fragmento(frag['texto'], frag['voz'], frag['rate'], frag['pitch'], temp_filepath))
+            archivos_temporales.append(temp_filepath)
+
+        with open(filepath_final, 'wb') as f_out:
+            for temp_file in archivos_temporales:
+                with open(temp_file, 'rb') as f_in:
+                    f_out.write(f_in.read())
+                os.remove(temp_file)
+
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-    return jsonify({'url': f'/audio/{filename}', 'filename': filename})
+    return jsonify({'url': f'/audio/{filename_final}', 'filename': filename_final})
 
 @app.route('/audio/<filename>')
 def serve_audio(filename):
@@ -104,13 +154,10 @@ def listar_audios():
         archivos.sort(key=lambda x: os.path.getmtime(os.path.join(SAVED_DIR, x)), reverse=True)
         resultado = []
         for f in archivos:
-            try:
-                filepath = os.path.join(SAVED_DIR, f)
-                size_kb = round(os.path.getsize(filepath) / 1024, 1)
-                fecha = time.strftime('%d/%m/%Y %H:%M', time.localtime(os.path.getmtime(filepath)))
-                resultado.append({'nombre': f, 'tamano': f"{size_kb} KB", 'fecha': fecha})
-            except Exception:
-                pass
+            filepath = os.path.join(SAVED_DIR, f)
+            size_kb = round(os.path.getsize(filepath) / 1024, 1)
+            fecha = time.strftime('%d/%m/%Y %H:%M', time.localtime(os.path.getmtime(filepath)))
+            resultado.append({'nombre': f, 'tamano': f"{size_kb} KB", 'fecha': fecha})
         return jsonify(resultado)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -149,7 +196,6 @@ def borrar_cache():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# NUEVA RUTA: Eliminar un audio guardado
 @app.route('/eliminar_audio', methods=['POST'])
 def eliminar_audio():
     data = request.get_json()
