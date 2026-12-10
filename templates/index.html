@@ -69,16 +69,28 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 /* Descargas y Ajustes */
 .empty-state { text-align: center; color: var(--text-muted); margin-top: 50px; }
 .empty-state svg { width: 60px; height: 60px; color: #CBD5E1; margin-bottom: 15px; }
+
+/* TARJETA DE AUDIO ACTUALIZADA */
 .audio-card { background: #FFF; border-radius: 15px; padding: 15px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 10px; }
 .audio-card-header { display: flex; justify-content: space-between; align-items: center; }
 .audio-name { font-weight: 600; color: var(--text-main); font-size: 0.95rem; }
 .audio-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+/* Botón de 3 puntos personalizado */
+.btn-3-dots {
+  background: transparent; border: none; width: 32px; height: 32px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); cursor: pointer; transition: background 0.2s;
+}
+.btn-3-dots:active { background: #F1F5F9; }
+.btn-3-dots svg { width: 20px; height: 20px; }
+
+/* Ajustes */
 .settings-card { background: #FFF; border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); text-align: center; }
 .settings-card h2 { font-size: 1.2rem; margin-bottom: 10px; color: var(--primary); }
 .settings-card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.5; }
 .settings-divider { height: 1px; background: var(--border-color); margin: 15px 0; }
 
-/* Botón de Borrar Caché */
 .btn-danger {
   width: 100%; padding: 14px; background: var(--danger-light); color: var(--danger);
   border: 1px solid #FCA5A5; border-radius: 15px; font-weight: 600; font-size: 0.95rem;
@@ -94,7 +106,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 .nav-item.active { color: var(--primary); }
 .nav-item svg { width: 24px; height: 24px; margin-bottom: 4px; }
 
-/* Modales */
+/* Modales generales */
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 .modal-overlay.active { opacity: 1; pointer-events: auto; }
 .modal-content { background: #FFF; width: 90%; max-width: 400px; border-radius: 25px; padding: 25px 20px; transform: translateY(20px); transition: transform 0.3s; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
@@ -107,6 +119,17 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 .btn-cancel { background: #F1F5F9; color: var(--text-muted); }
 .btn-confirm { background: var(--primary); color: #FFF; }
 
+/* Modales de Opciones de Audio */
+.option-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-radius: 15px; margin-bottom: 10px; cursor: pointer; background: #F8FAFC; transition: background 0.2s; }
+.option-item:active { background: #E2E8F0; }
+.option-item svg { width: 24px; height: 24px; color: var(--text-main); }
+.option-item span { font-size: 1rem; font-weight: 600; color: var(--text-main); }
+.option-item.danger { color: var(--danger); }
+.option-item.danger svg { color: var(--danger); }
+.option-item.danger span { color: var(--danger); }
+.option-item.danger:active { background: var(--danger-light); }
+
+/* Modales de Voces */
 .voice-option { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-radius: 15px; margin-bottom: 10px; background: #F8FAFC; border: 2px solid transparent; cursor: pointer; }
 .voice-option.selected { border-color: var(--primary); background: var(--primary-light); }
 .voice-name { font-size: 1rem; font-weight: 600; }
@@ -146,7 +169,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
     <button id="generar" class="btn-primary">Generar Voz</button>
 
     <div id="resultado" class="resultado hidden">
-      <audio id="player" controls></audio>
+      <audio id="player" controls controlsList="nodownload"></audio>
       <button id="btn-descargar" class="btn-descargar">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
         Guardar Audio
@@ -163,11 +186,9 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
   <div id="view-ajustes" class="view">
     <div class="header-title"><h1>Ajustes</h1><p>Información y mantenimiento</p></div>
     <div class="settings-card">
-      <h2>NarrIA v1.7</h2>
+      <h2>NarrIA v1.8</h2>
       <p>Genera voces realistas en español de México usando Inteligencia Artificial.</p>
-      
       <div class="settings-divider"></div>
-      
       <p style="text-align:left; margin-bottom:10px;"><strong>Almacenamiento</strong></p>
       <p style="font-size:0.8rem; text-align:left; margin-bottom:15px; color:var(--text-muted);">
         Borra los archivos temporales que no has guardado. Esto liberará espacio en tu dispositivo.
@@ -177,9 +198,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
         Borrar Caché
       </button>
       <div id="estado-cache" class="estado" style="margin-top:10px; font-size:0.8rem;"></div>
-
       <div class="settings-divider"></div>
-      
       <p style="font-size:0.8rem; margin-top:15px;"><strong>Motor:</strong> Edge TTS</p>
       <p style="font-size:0.8rem;"><strong>Desarrollado con:</strong> Python + Flask</p>
     </div>
@@ -197,12 +216,41 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
   <div class="modal-content">
     <div class="modal-title">Guardar Audio</div>
     <p style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px;">
-      Se guardará en la carpeta<br><strong>NarrIA_list</strong>
+      Se guardará en la carpeta<br><strong>Descargas/NarrIA_list</strong>
     </p>
     <input type="text" id="input-nombre" class="input-name" placeholder="Nombre del archivo..." autocomplete="off">
     <div class="modal-btns">
       <button class="btn-modal btn-cancel" id="btn-cancelar-nombre">Cancelar</button>
       <button class="btn-modal btn-confirm" id="btn-guardar-nombre">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OPCIONES DE AUDIO -->
+<div class="modal-overlay" id="modal-opciones-audio">
+  <div class="modal-content">
+    <div class="modal-title" id="opciones-titulo" style="margin-bottom:20px; word-break:break-all;">Audio.mp3</div>
+    
+    <!-- Botón Compartir -->
+    <div class="option-item" id="opt-compartir">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+      <span>Compartir</span>
+    </div>
+
+    <!-- Botón Velocidad -->
+    <div class="option-item" id="opt-velocidad">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <span>Velocidad: <span id="velocidad-actual">1x</span></span>
+    </div>
+
+    <!-- Botón Eliminar -->
+    <div class="option-item danger" id="opt-eliminar">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+      <span>Eliminar</span>
+    </div>
+
+    <div class="modal-btns" style="margin-top: 15px;">
+      <button class="btn-modal btn-cancel" id="btn-cerrar-opciones">Cancelar</button>
     </div>
   </div>
 </div>
@@ -231,8 +279,12 @@ const resultado = document.getElementById('resultado');
 const player = document.getElementById('player');
 const btnDescargar = document.getElementById('btn-descargar');
 
-const modalNombre = document.getElementById('modal-nombre');
-const inputNombre = document.getElementById('input-nombre');
+// Variables globales para las opciones del audio
+let audioSeleccionado = null;
+let elementoAudioSeleccionado = null;
+const modalOpciones = document.getElementById('modal-opciones-audio');
+const opcionesTitulo = document.getElementById('opciones-titulo');
+const velocidadActualSpan = document.getElementById('velocidad-actual');
 
 // --- NAVEGACIÓN ---
 const navs = {
@@ -312,16 +364,16 @@ btnGenerar.addEventListener('click', async () => {
 // --- GUARDAR AUDIO ---
 btnDescargar.addEventListener('click', () => {
   if (btnDescargar.dataset.filename) {
-    inputNombre.value = 'Narria_audio';
-    modalNombre.classList.add('active');
-    setTimeout(() => inputNombre.focus(), 300);
+    document.getElementById('input-nombre').value = 'Narria_audio';
+    document.getElementById('modal-nombre').classList.add('active');
+    setTimeout(() => document.getElementById('input-nombre').focus(), 300);
   }
 });
 
-document.getElementById('btn-cancelar-nombre').addEventListener('click', () => modalNombre.classList.remove('active'));
+document.getElementById('btn-cancelar-nombre').addEventListener('click', () => document.getElementById('modal-nombre').classList.remove('active'));
 
 document.getElementById('btn-guardar-nombre').addEventListener('click', async () => {
-  const nuevoNombre = inputNombre.value.trim();
+  const nuevoNombre = document.getElementById('input-nombre').value.trim();
   const filename = btnDescargar.dataset.filename;
   if (!nuevoNombre) { alert("Escribe un nombre."); return; }
 
@@ -337,8 +389,8 @@ document.getElementById('btn-guardar-nombre').addEventListener('click', async ()
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Error al guardar');
 
-    modalNombre.classList.remove('active');
-    estado.textContent = '✅ Guardado en NarrIA_list';
+    document.getElementById('modal-nombre').classList.remove('active');
+    estado.textContent = '✅ Guardado en Descargas/NarrIA_list';
     estado.className = 'estado success';
     setTimeout(() => { estado.textContent = ''; }, 4000);
   } catch (e) {
@@ -365,15 +417,9 @@ document.getElementById('btn-borrar-cache').addEventListener('click', async () =
   try {
     const resp = await fetch('/borrar_cache', { method: 'POST' });
     const data = await resp.json();
-    
     if (!resp.ok) throw new Error(data.error || 'Error al borrar');
-
     estadoCache.textContent = '✅ Caché eliminada correctamente';
     estadoCache.className = 'estado success';
-    
-    // Ocultar el reproductor si estaba visible
-    resultado.classList.add('hidden');
-    player.src = '';
   } catch (e) {
     estadoCache.textContent = '❌ ' + e.message;
     estadoCache.className = 'estado error';
@@ -381,6 +427,85 @@ document.getElementById('btn-borrar-cache').addEventListener('click', async () =
     btn.disabled = false;
     btn.style.opacity = '1';
     setTimeout(() => { estadoCache.textContent = ''; estadoCache.className = 'estado'; }, 4000);
+  }
+});
+
+// --- ABRIR MENÚ DE OPCIONES DEL AUDIO ---
+function abrirOpcionesAudio(nombreArchivo, elementoAudio) {
+  audioSeleccionado = nombreArchivo;
+  elementoAudioSeleccionado = elementoAudio;
+  opcionesTitulo.textContent = nombreArchivo;
+  velocidadActualSpan.textContent = elementoAudio.playbackRate + 'x';
+  modalOpciones.classList.add('active');
+}
+
+document.getElementById('btn-cerrar-opciones').addEventListener('click', () => {
+  modalOpciones.classList.remove('active');
+});
+
+// --- COMPARTIR AUDIO ---
+document.getElementById('opt-compartir').addEventListener('click', async () => {
+  if (!audioSeleccionado) return;
+  
+  try {
+    // Intentamos usar la API nativa de compartir de Android WebView
+    const url = window.location.origin + '/saved_audio/' + audioSeleccionado;
+    
+    // Fetch para obtener el archivo como Blob
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const file = new File([blob], audioSeleccionado, { type: 'audio/mp3' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'Compartir Audio',
+        text: 'Escucha este audio generado con NarrIA'
+      });
+      modalOpciones.classList.remove('active');
+    } else {
+      alert('Tu dispositivo no soporta compartir archivos directamente desde la app.');
+    }
+  } catch (error) {
+    console.error('Error al compartir:', error);
+    alert('Error al intentar compartir el archivo.');
+  }
+});
+
+// --- CAMBIAR VELOCIDAD ---
+document.getElementById('opt-velocidad').addEventListener('click', () => {
+  if (!elementoAudioSeleccionado) return;
+
+  // Lógica simple: 1x -> 1.5x -> 2x -> 1x
+  let rate = elementoAudioSeleccionado.playbackRate;
+  if (rate === 1) rate = 1.5;
+  else if (rate === 1.5) rate = 2;
+  else rate = 1;
+
+  elementoAudioSeleccionado.playbackRate = rate;
+  velocidadActualSpan.textContent = rate + 'x';
+});
+
+// --- ELIMINAR AUDIO ---
+document.getElementById('opt-eliminar').addEventListener('click', async () => {
+  if (!audioSeleccionado) return;
+
+  const confirmar = confirm(`¿Estás seguro de que quieres eliminar permanentemente el archivo "${audioSeleccionado}"?`);
+  if (!confirmar) return;
+
+  try {
+    const resp = await fetch('/eliminar_audio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: audioSeleccionado })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Error al eliminar');
+
+    modalOpciones.classList.remove('active');
+    cargarAudios(); // Recargar la lista
+  } catch (error) {
+    alert('Error al eliminar: ' + error.message);
   }
 });
 
@@ -402,8 +527,21 @@ async function cargarAudios() {
 
     let html = '';
     audios.forEach(audio => {
-      // Aquí usamos /saved_audio/ para reproducir los guardados en la carpeta pública
-      html += `<div class="audio-card"><div class="audio-card-header"><div><div class="audio-name">${audio.nombre}</div><div class="audio-meta">${audio.fecha} • ${audio.tamano}</div></div></div><audio controls src="/saved_audio/${audio.nombre}" style="height: 35px;"></audio></div>`;
+      // Generamos la tarjeta con nuestro botón personalizado de 3 puntos
+      html += `
+        <div class="audio-card">
+          <div class="audio-card-header">
+            <div>
+              <div class="audio-name">${audio.nombre}</div>
+              <div class="audio-meta">${audio.fecha} • ${audio.tamano}</div>
+            </div>
+            <button class="btn-3-dots" onclick="abrirOpcionesAudio('${audio.nombre}', document.getElementById('audio-${audio.nombre.replace(/\s/g, '')}'))">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
+            </button>
+          </div>
+          <audio id="audio-${audio.nombre.replace(/\s/g, '')}" controls controlsList="nodownload" src="/saved_audio/${audio.nombre}" style="height: 35px;"></audio>
+        </div>
+      `;
     });
     contenedor.innerHTML = html;
   } catch (e) {

@@ -8,19 +8,17 @@ import shutil
 
 app = Flask(__name__)
 
-# Carpeta privada (archivos temporales)
 if 'ANDROID_ARGUMENT' in os.environ:
     AUDIO_DIR = os.path.join(os.environ['ANDROID_PRIVATE'], 'audio')
 else:
     AUDIO_DIR = 'audio'
 os.makedirs(AUDIO_DIR, exist_ok=True)
 
-# Carpeta pública (archivos guardados). Ahora usamos Descargas que SÍ es accesible
+# Carpeta pública segura
 SAVED_DIR = '/storage/emulated/0/Download/NarrIA_list'
 try:
     os.makedirs(SAVED_DIR, exist_ok=True)
 except Exception:
-    # Si falla Descargas, usamos la privada de la app como último recurso
     SAVED_DIR = os.path.join(AUDIO_DIR, 'NarrIA_list')
     os.makedirs(SAVED_DIR, exist_ok=True)
 
@@ -148,6 +146,24 @@ def borrar_cache():
         for f in archivos:
             os.remove(os.path.join(AUDIO_DIR, f))
         return jsonify({'success': True, 'mensaje': 'Caché eliminada'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# NUEVA RUTA: Eliminar un audio guardado
+@app.route('/eliminar_audio', methods=['POST'])
+def eliminar_audio():
+    data = request.get_json()
+    filename = data.get('filename')
+    if not filename:
+        return jsonify({'error': 'No se especificó el archivo'}), 400
+    
+    filepath = os.path.join(SAVED_DIR, filename)
+    try:
+        if os.path.exists(filepath):
+            os.remove(filepath)
+            return jsonify({'success': True})
+        else:
+            return jsonify({'error': 'El archivo no existe'}), 404
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
