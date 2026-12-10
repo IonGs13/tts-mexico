@@ -3,6 +3,7 @@ import asyncio
 import re
 import uuid
 import os
+import time # IMPORTANTE para las fechas de los archivos
 
 app = Flask(__name__)
 
@@ -84,6 +85,26 @@ def generate():
 @app.route('/audio/<filename>')
 def serve_audio(filename):
     return send_from_directory(AUDIO_DIR, filename)
+
+# RUTA PARA LISTAR LOS AUDIOS
+@app.route('/listar_audios')
+def listar_audios():
+    try:
+        archivos = [f for f in os.listdir(AUDIO_DIR) if f.endswith('.mp3')]
+        archivos.sort(key=lambda x: os.path.getmtime(os.path.join(AUDIO_DIR, x)), reverse=True)
+        resultado = []
+        for f in archivos:
+            try:
+                filepath = os.path.join(AUDIO_DIR, f)
+                size_kb = round(os.path.getsize(filepath) / 1024, 1)
+                fecha = time.strftime('%d/%m/%Y %H:%M', time.localtime(os.path.getmtime(filepath)))
+                resultado.append({'nombre': f, 'tamano': f"{size_kb} KB", 'fecha': fecha})
+            except Exception:
+                # Si un archivo da error, lo saltamos en lugar de romper toda la lista
+                resultado.append({'nombre': f, 'tamano': 'Desconocido', 'fecha': 'Desconocida'})
+        return jsonify(resultado)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=False)

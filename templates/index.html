@@ -37,7 +37,7 @@ body {
 .view {
   width: 100%;
   height: 100%;
-  padding: 40px 20px 100px 20px; /* Espacio para la barra inferior */
+  padding: 40px 20px 100px 20px;
   display: none;
   flex-direction: column;
   overflow-y: auto;
@@ -78,10 +78,21 @@ body {
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); transition: transform 0.1s;
 }
 .btn-primary:active { transform: scale(0.98); }
-.resultado { background: #FFF; border-radius: 20px; padding: 15px; margin-top: 15px; border: 1px solid var(--primary-light); }
+.resultado { background: #FFF; border-radius: 20px; padding: 15px; margin-top: 15px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
 .resultado.hidden { display: none; }
-audio { width: 100%; margin-bottom: 10px; }
-.descargar { display: block; text-align: center; padding: 12px; background: var(--primary-light); border-radius: 12px; color: var(--primary); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+audio { width: 100%; margin-bottom: 12px; outline: none; }
+
+/* BOTÓN DE DESCARGA ESTILIZADO */
+.btn-descargar {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px; background: #F8FAFC;
+  border: 1px solid var(--border-color); border-radius: 15px;
+  color: var(--text-main); font-weight: 600; font-size: 0.95rem;
+  cursor: pointer; transition: all 0.2s; outline: none;
+}
+.btn-descargar:active { background: #E2E8F0; }
+.btn-descargar svg { width: 20px; height: 20px; color: var(--primary); }
+
 .estado { text-align: center; font-size: 0.9rem; margin-top: 10px; font-weight: 500; min-height: 20px; }
 .estado.error { color: #EF4444; }
 .estado.success { color: #10B981; }
@@ -188,7 +199,10 @@ audio { width: 100%; margin-bottom: 10px; }
 
     <div id="resultado" class="resultado hidden">
       <audio id="player" controls></audio>
-      <a id="descargar" class="descargar" download="narria.mp3">⬇️ Descargar Audio</a>
+      <button id="btn-descargar" class="btn-descargar">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+        Descargar Audio
+      </button>
     </div>
 
     <div id="estado" class="estado"></div>
@@ -212,7 +226,7 @@ audio { width: 100%; margin-bottom: 10px; }
       <p>Información de la app</p>
     </div>
     <div class="settings-card">
-      <h2>NarrIA v1.3</h2>
+      <h2>NarrIA v1.6</h2>
       <p>Genera voces realistas en español de México usando Inteligencia Artificial.</p>
       <div class="settings-divider"></div>
       <p><strong>Motor de Voz:</strong> Microsoft Edge TTS</p>
@@ -262,7 +276,7 @@ const btnGenerar = document.getElementById('generar');
 const estado = document.getElementById('estado');
 const resultado = document.getElementById('resultado');
 const player = document.getElementById('player');
-const descargar = document.getElementById('descargar');
+const btnDescargar = document.getElementById('btn-descargar');
 
 // --- NAVEGACIÓN ENTRE VISTAS ---
 const navs = {
@@ -272,19 +286,13 @@ const navs = {
 };
 
 function cambiarVista(nombreVista) {
-  // Ocultar todas las vistas y quitar clase active a botones
   Object.values(navs).forEach(item => {
     item.view.classList.remove('active');
     item.btn.classList.remove('active');
   });
-  // Mostrar la vista seleccionada
   navs[nombreVista].view.classList.add('active');
   navs[nombreVista].btn.classList.add('active');
-
-  // Si entramos a Descargas, actualizamos la lista
-  if (nombreVista === 'descargas') {
-    cargarAudios();
-  }
+  if (nombreVista === 'descargas') cargarAudios();
 }
 
 navs['inicio'].btn.addEventListener('click', () => cambiarVista('inicio'));
@@ -347,17 +355,51 @@ btnGenerar.addEventListener('click', async () => {
     if (!resp.ok) throw new Error(data.error || 'Error desconocido');
 
     player.src = data.url;
-    descargar.href = data.url;
-    descargar.download = 'narria-' + data.filename;
+    btnDescargar.dataset.url = data.url;
+    btnDescargar.dataset.filename = 'narria-' + data.filename;
+    
     resultado.classList.remove('hidden');
-    estado.textContent = '✅ ¡Listo!';
-    estado.className = 'estado success';
+    estado.textContent = '';
+    estado.className = 'estado';
   } catch (e) {
     estado.textContent = '❌ ' + e.message;
     estado.className = 'estado error';
   } finally {
     btnGenerar.disabled = false;
     btnGenerar.textContent = 'Generar Voz';
+  }
+});
+
+// --- LÓGICA DE DESCARGA (FORZAR DESCARGA EN ANDROID) ---
+btnDescargar.addEventListener('click', async () => {
+  const url = btnDescargar.dataset.url;
+  const filename = btnDescargar.dataset.filename;
+
+  if (!url) return;
+
+  try {
+    estado.textContent = 'Preparando descarga...';
+    estado.className = 'estado loading';
+
+    const response = await fetch(url);
+    const blob = await response.blob();
+    
+    const blobUrl = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = blobUrl;
+    a.download = filename;
+    
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(blobUrl);
+    document.body.removeChild(a);
+
+    estado.textContent = '';
+  } catch (error) {
+    estado.textContent = 'Error al descargar';
+    estado.className = 'estado error';
+    setTimeout(() => { estado.textContent = ''; }, 3000);
   }
 });
 
@@ -368,7 +410,14 @@ async function cargarAudios() {
   
   try {
     const resp = await fetch('/listar_audios');
-    const audios = await resp.json();
+    const data = await resp.json();
+
+    // Si el servidor devuelve un error, lo mostramos
+    if (!resp.ok || data.error) {
+      throw new Error(data.error || 'Error del servidor');
+    }
+
+    const audios = data;
 
     if (audios.length === 0) {
       contenedor.innerHTML = `
@@ -396,7 +445,8 @@ async function cargarAudios() {
     });
     contenedor.innerHTML = html;
   } catch (e) {
-    contenedor.innerHTML = '<p style="text-align:center; color:red;">Error al cargar la lista.</p>';
+    // Mostramos el error exacto para saber qué pasa
+    contenedor.innerHTML = `<p style="text-align:center; color:red; padding: 20px;">Error al cargar la lista:<br><br><strong>${e.message}</strong></p>`;
   }
 }
 </script>
