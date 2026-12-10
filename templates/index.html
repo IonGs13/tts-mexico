@@ -12,7 +12,7 @@
   --primary-light: #EFF6FF;
   --text-main: #1E293B;
   --text-muted: #64748B;
-  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-color: #F8FAFC;
   --border-color: #E2E8F0;
 }
 
@@ -21,316 +21,315 @@
 body {
   background: linear-gradient(135deg, #E0E7FF 0%, #F3F4F6 50%, #DBEAFE 100%);
   color: var(--text-main);
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 15px;
-  position: relative;
+  height: 100vh;
+  width: 100vw;
   overflow: hidden;
 }
 
-/* Burbujas decorativas de fondo */
-body::before, body::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(40px);
-  z-index: -1;
-}
-body::before { width: 250px; height: 250px; background: #BFDBFE; top: -50px; left: -50px; opacity: 0.7; }
-body::after { width: 300px; height: 300px; background: #C7D2FE; bottom: -100px; right: -50px; opacity: 0.7; }
-
+/* Contenedor Principal */
 .app-container {
   width: 100%;
-  max-width: 400px;
-  background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 35px;
-  padding: 25px 20px 90px 20px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  height: 100vh;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 85vh;
 }
+
+/* Vistas (Pantallas) */
+.view {
+  width: 100%;
+  height: 100%;
+  padding: 40px 20px 100px 20px; /* Espacio para la barra inferior */
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.view.active { display: flex; }
 
 /* Header */
-.top-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-.icon-btn {
-  width: 40px; height: 40px;
-  border-radius: 50%;
-  background: #FFF;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-  cursor: pointer;
-  font-size: 1.2rem;
-}
 .header-title { text-align: center; margin-bottom: 25px; }
-.header-title h1 { font-size: 2rem; font-weight: 700; color: var(--text-main); letter-spacing: -1px; }
-.header-title p { font-size: 0.9rem; color: var(--text-muted); margin-top: 5px; font-weight: 500; }
+.header-title h1 { font-size: 2.2rem; font-weight: 700; color: var(--text-main); letter-spacing: -1px; }
+.header-title p { font-size: 0.95rem; color: var(--text-muted); margin-top: 5px; font-weight: 500; }
 
-/* Caja de texto */
+/* Estilos de Inicio */
 .text-box {
-  background: #F8FAFC;
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
-  padding: 15px;
-  margin-bottom: 20px;
-  position: relative;
+  background: #FFF; border: 1px solid var(--border-color); border-radius: 20px;
+  padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);
 }
 .text-box textarea {
-  width: 100%;
-  height: 140px;
-  border: none;
-  background: transparent;
-  font-size: 16px;
-  color: var(--text-main);
-  resize: none;
-  outline: none;
-  line-height: 1.5;
+  width: 100%; height: 150px; border: none; background: transparent;
+  font-size: 16px; color: var(--text-main); resize: none; outline: none; line-height: 1.5;
 }
-.text-box textarea::placeholder { color: #94A3B8; }
-
-/* Chips de expresiones */
-.expresiones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-}
+.expresiones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .chip {
-  font-size: 0.75rem;
-  padding: 6px 12px;
-  background: #FFF;
-  color: var(--primary);
-  border: 1px solid var(--primary-light);
-  border-radius: 20px;
-  cursor: pointer;
-  font-weight: 500;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  font-size: 0.8rem; padding: 8px 14px; background: rgba(255,255,255,0.8);
+  color: var(--primary); border: 1px solid var(--primary-light); border-radius: 20px;
+  cursor: pointer; font-weight: 600;
 }
-.chip:active { background: var(--primary-light); }
-
-/* Controles (Voz y Duración) */
-.controls-row {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 25px;
-}
+.controls-row { display: flex; gap: 10px; margin-bottom: 25px; }
 .control-item {
-  flex: 1;
-  background: #FFF;
-  border: 1px solid var(--border-color);
-  border-radius: 15px;
-  padding: 10px 15px;
-  display: flex;
-  flex-direction: column;
+  flex: 1; background: #FFF; border: 1px solid var(--border-color); border-radius: 15px;
+  padding: 12px 15px; display: flex; flex-direction: column; cursor: pointer;
 }
 .control-item label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; }
-.control-item select, .control-item input {
-  border: none;
-  background: transparent;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text-main);
-  outline: none;
-  width: 100%;
-}
-
-/* Botones Principales */
+.control-item .value-display { font-size: 1rem; font-weight: 600; color: var(--text-main); }
+#voz { display: none; }
 .btn-primary {
-  width: 100%;
-  background: var(--primary);
-  color: #FFF;
-  border: none;
-  border-radius: 30px;
-  padding: 18px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-  transition: transform 0.1s;
-  margin-bottom: 10px;
+  width: 100%; background: var(--primary); color: #FFF; border: none; border-radius: 30px;
+  padding: 18px; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); transition: transform 0.1s;
 }
 .btn-primary:active { transform: scale(0.98); }
-.btn-primary:disabled { opacity: 0.7; box-shadow: none; }
-
-/* Reproductor y Resultado */
-.resultado {
-  background: #FFF;
-  border-radius: 20px;
-  padding: 15px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-  margin-top: 15px;
-  border: 1px solid var(--primary-light);
-}
+.resultado { background: #FFF; border-radius: 20px; padding: 15px; margin-top: 15px; border: 1px solid var(--primary-light); }
 .resultado.hidden { display: none; }
-audio { width: 100%; margin-bottom: 10px; outline: none; }
-.descargar {
-  display: block;
-  text-align: center;
-  padding: 12px;
-  background: var(--primary-light);
-  border-radius: 12px;
-  color: var(--primary);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-/* Estado (Mensajes de error/éxito) */
-.estado {
-  text-align: center;
-  font-size: 0.9rem;
-  margin-top: 15px;
-  font-weight: 500;
-  min-height: 20px;
-}
+audio { width: 100%; margin-bottom: 10px; }
+.descargar { display: block; text-align: center; padding: 12px; background: var(--primary-light); border-radius: 12px; color: var(--primary); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+.estado { text-align: center; font-size: 0.9rem; margin-top: 10px; font-weight: 500; min-height: 20px; }
 .estado.error { color: #EF4444; }
 .estado.success { color: #10B981; }
-.estado.loading { color: var(--primary); }
 
-/* Barra de Navegación Inferior (Estética) */
+/* Estilos de Descargas */
+.empty-state { text-align: center; color: var(--text-muted); margin-top: 50px; }
+.empty-state svg { width: 60px; height: 60px; color: #CBD5E1; margin-bottom: 15px; }
+.audio-card {
+  background: #FFF; border-radius: 15px; padding: 15px; margin-bottom: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 10px;
+}
+.audio-card-header { display: flex; justify-content: space-between; align-items: center; }
+.audio-name { font-weight: 600; color: var(--text-main); font-size: 0.95rem; }
+.audio-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+.btn-download-small {
+  background: var(--primary-light); color: var(--primary); border: none;
+  padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 0.8rem; cursor: pointer;
+}
+
+/* Estilos de Ajustes */
+.settings-card { background: #FFF; border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); text-align: center; }
+.settings-card h2 { font-size: 1.2rem; margin-bottom: 10px; color: var(--primary); }
+.settings-card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.5; }
+.settings-divider { height: 1px; background: var(--border-color); margin: 15px 0; }
+
+/* Barra de Navegación Inferior */
 .bottom-nav {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-  background: #FFF;
-  border-radius: 25px;
-  display: flex;
-  justify-content: space-around;
-  padding: 15px 10px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  position: absolute; bottom: 20px; left: 20px; right: 20px; background: #FFF;
+  border-radius: 25px; display: flex; justify-content: space-around;
+  padding: 12px 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 100;
 }
 .nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--text-muted);
-  font-size: 0.7rem;
-  font-weight: 600;
-  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center;
+  color: var(--text-muted); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: color 0.2s;
 }
 .nav-item.active { color: var(--primary); }
 .nav-item svg { width: 24px; height: 24px; margin-bottom: 4px; }
+
+/* Modal de Voces */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+  background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content {
+  background: #FFF; width: 100%; max-width: 500px; border-radius: 30px 30px 0 0;
+  padding: 25px 20px 40px 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.modal-overlay.active .modal-content { transform: translateY(0); }
+.modal-handle { width: 40px; height: 5px; background: #E2E8F0; border-radius: 5px; margin: 0 auto 20px auto; }
+.voice-option {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 20px; border-radius: 15px; margin-bottom: 10px;
+  background: #F8FAFC; border: 2px solid transparent; cursor: pointer;
+}
+.voice-option.selected { border-color: var(--primary); background: var(--primary-light); }
+.voice-name { font-size: 1rem; font-weight: 600; }
+.voice-desc { font-size: 0.8rem; color: var(--text-muted); }
+.check-icon { width: 20px; height: 20px; color: var(--primary); opacity: 0; }
+.voice-option.selected .check-icon { opacity: 1; }
 </style>
 </head>
 <body>
 
 <div class="app-container">
   
-  <!-- Barra superior -->
-  <div class="top-bar">
-    <div class="icon-btn">←</div>
-    <div class="icon-btn" style="font-size: 0.8rem;">••• | ⚙️</div>
-  </div>
-
-  <!-- Título -->
-  <div class="header-title">
-    <h1>NarrIA</h1>
-    <p>Tu narradora con inteligencia artificial</p>
-  </div>
-
-  <!-- Caja de Texto -->
-  <div class="text-box">
-    <textarea id="texto" placeholder="Escribe o pega tu texto aquí..."></textarea>
-  </div>
-
-  <!-- Etiquetas de Expresión -->
-  <div class="expresiones">
-    <span class="chip" data-expr="feliz">[feliz]</span>
-    <span class="chip" data-expr="triste">[triste]</span>
-    <span class="chip" data-expr="enojado">[enojado]</span>
-    <span class="chip" data-expr="calmado">[calmado]</span>
-    <span class="chip" data-expr="susurro">[susurro]</span>
-  </div>
-
-  <!-- Selectores (Voz y Duración) -->
-  <div class="controls-row">
-    <div class="control-item">
-      <label>Voz</label>
-      <select id="voz">
-        <option value="femenina">Dalia (F)</option>
-        <option value="masculina">Jorge (M)</option>
-      </select>
+  <!-- VISTA 1: INICIO -->
+  <div id="view-inicio" class="view active">
+    <div class="header-title">
+      <h1>NarrIA</h1>
+      <p>Tu narradora con inteligencia artificial</p>
     </div>
-    <div class="control-item">
-      <label>Duración</label>
-      <input type="number" id="duracion" min="1" max="120" placeholder="Auto (seg)">
+
+    <div class="text-box">
+      <textarea id="texto" placeholder="Escribe o pega tu texto aquí..."></textarea>
+    </div>
+
+    <div class="expresiones">
+      <span class="chip" data-expr="feliz">[feliz]</span>
+      <span class="chip" data-expr="triste">[triste]</span>
+      <span class="chip" data-expr="enojado">[enojado]</span>
+      <span class="chip" data-expr="calmado">[calmado]</span>
+      <span class="chip" data-expr="susurro">[susurro]</span>
+    </div>
+
+    <div class="controls-row">
+      <div class="control-item" id="btn-abrir-voces">
+        <label>Voz</label>
+        <div class="value-display" id="voz-display">Dalia (F)</div>
+        <select id="voz">
+          <option value="femenina">Dalia (F)</option>
+          <option value="masculina">Jorge (M)</option>
+        </select>
+      </div>
+      <div class="control-item" style="cursor:default;">
+        <label>Duración</label>
+        <input type="number" id="duracion" min="1" max="120" placeholder="Auto (seg)" style="border:none; background:transparent; font-size:1rem; font-weight:600; outline:none; width:100%;">
+      </div>
+    </div>
+
+    <button id="generar" class="btn-primary">Generar Voz</button>
+
+    <div id="resultado" class="resultado hidden">
+      <audio id="player" controls></audio>
+      <a id="descargar" class="descargar" download="narria.mp3">⬇️ Descargar Audio</a>
+    </div>
+
+    <div id="estado" class="estado"></div>
+  </div>
+
+  <!-- VISTA 2: DESCARGAS -->
+  <div id="view-descargas" class="view">
+    <div class="header-title">
+      <h1>Descargas</h1>
+      <p>Tus audios generados</p>
+    </div>
+    <div id="lista-audios">
+      <!-- Aquí se inyectan los audios con JS -->
     </div>
   </div>
 
-  <!-- Botón Generar -->
-  <button id="generar" class="btn-primary">Generar Voz</button>
-
-  <!-- Reproductor (Oculto por defecto) -->
-  <div id="resultado" class="resultado hidden">
-    <audio id="player" controls></audio>
-    <a id="descargar" class="descargar" download="narria.mp3">⬇️ Descargar Audio</a>
+  <!-- VISTA 3: AJUSTES -->
+  <div id="view-ajustes" class="view">
+    <div class="header-title">
+      <h1>Ajustes</h1>
+      <p>Información de la app</p>
+    </div>
+    <div class="settings-card">
+      <h2>NarrIA v1.3</h2>
+      <p>Genera voces realistas en español de México usando Inteligencia Artificial.</p>
+      <div class="settings-divider"></div>
+      <p><strong>Motor de Voz:</strong> Microsoft Edge TTS</p>
+      <p><strong>Desarrollado con:</strong> Python, Flask y Kivy</p>
+      <p><strong>Creado desde:</strong> Un teléfono Android 📱</p>
+    </div>
   </div>
 
-  <!-- Mensajes de estado -->
-  <div id="estado" class="estado"></div>
-
-  <!-- Barra de Navegación (Decorativa) -->
+  <!-- BARRA INFERIOR -->
   <div class="bottom-nav">
-    <div class="nav-item active">
+    <div class="nav-item active" id="nav-inicio">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
       Inicio
     </div>
-    <div class="nav-item">
-      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
-      Mis Voces
+    <div class="nav-item" id="nav-descargas">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+      Descargas
     </div>
-    <div class="nav-item">
+    <div class="nav-item" id="nav-ajustes">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
       Ajustes
     </div>
   </div>
+</div>
 
+<!-- MODAL DE SELECCIÓN DE VOZ -->
+<div class="modal-overlay" id="voice-modal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="voice-option selected" data-value="femenina" data-name="Dalia (F)">
+      <div><div class="voice-name">Dalia</div><div class="voice-desc">Voz femenina mexicana</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+    <div class="voice-option" data-value="masculina" data-name="Jorge (M)">
+      <div><div class="voice-name">Jorge</div><div class="voice-desc">Voz masculina mexicana</div></div>
+      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+  </div>
 </div>
 
 <script>
-const btn = document.getElementById('generar');
+// --- VARIABLES ---
+const textoArea = document.getElementById('texto');
+const selectVoz = document.getElementById('voz');
+const vozDisplay = document.getElementById('voz-display');
+const btnGenerar = document.getElementById('generar');
 const estado = document.getElementById('estado');
 const resultado = document.getElementById('resultado');
 const player = document.getElementById('player');
 const descargar = document.getElementById('descargar');
 
-document.querySelectorAll('.chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    const ta = document.getElementById('texto');
-    const expr = '[' + chip.dataset.expr + '] ';
-    const pos = ta.selectionStart;
-    ta.value = ta.value.slice(0, pos) + expr + ta.value.slice(pos);
-    ta.focus();
-    ta.selectionStart = ta.selectionEnd = pos + expr.length;
+// --- NAVEGACIÓN ENTRE VISTAS ---
+const navs = {
+  'inicio': { btn: document.getElementById('nav-inicio'), view: document.getElementById('view-inicio') },
+  'descargas': { btn: document.getElementById('nav-descargas'), view: document.getElementById('view-descargas') },
+  'ajustes': { btn: document.getElementById('nav-ajustes'), view: document.getElementById('view-ajustes') }
+};
+
+function cambiarVista(nombreVista) {
+  // Ocultar todas las vistas y quitar clase active a botones
+  Object.values(navs).forEach(item => {
+    item.view.classList.remove('active');
+    item.btn.classList.remove('active');
+  });
+  // Mostrar la vista seleccionada
+  navs[nombreVista].view.classList.add('active');
+  navs[nombreVista].btn.classList.add('active');
+
+  // Si entramos a Descargas, actualizamos la lista
+  if (nombreVista === 'descargas') {
+    cargarAudios();
+  }
+}
+
+navs['inicio'].btn.addEventListener('click', () => cambiarVista('inicio'));
+navs['descargas'].btn.addEventListener('click', () => cambiarVista('descargas'));
+navs['ajustes'].btn.addEventListener('click', () => cambiarVista('ajustes'));
+
+// --- LÓGICA DE VOCES (MODAL) ---
+const voiceModal = document.getElementById('voice-modal');
+document.getElementById('btn-abrir-voces').addEventListener('click', () => voiceModal.classList.add('active'));
+voiceModal.addEventListener('click', (e) => { if (e.target === voiceModal) voiceModal.classList.remove('active'); });
+
+document.querySelectorAll('.voice-option').forEach(opcion => {
+  opcion.addEventListener('click', () => {
+    document.querySelectorAll('.voice-option').forEach(o => o.classList.remove('selected'));
+    opcion.classList.add('selected');
+    selectVoz.value = opcion.dataset.value;
+    vozDisplay.textContent = opcion.dataset.name;
+    setTimeout(() => voiceModal.classList.remove('active'), 150);
   });
 });
 
-btn.addEventListener('click', async () => {
-  const texto = document.getElementById('texto').value.trim();
-  const voz = document.getElementById('voz').value;
-  const duracionRaw = document.getElementById('duracion').value;
+// --- CHIPS DE EXPRESIÓN ---
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const expr = '[' + chip.dataset.expr + '] ';
+    const pos = textoArea.selectionStart;
+    textoArea.value = textoArea.value.slice(0, pos) + expr + textoArea.value.slice(pos);
+    textoArea.focus();
+    textoArea.selectionStart = textoArea.selectionEnd = pos + expr.length;
+  });
+});
 
+// --- GENERAR AUDIO ---
+btnGenerar.addEventListener('click', async () => {
+  const texto = textoArea.value.trim();
   if (!texto) {
     estado.textContent = 'Escribe algo primero ✍️';
     estado.className = 'estado error';
     return;
   }
 
-  btn.disabled = true;
-  btn.textContent = 'Generando...';
+  btnGenerar.disabled = true;
+  btnGenerar.textContent = 'Generando...';
   estado.textContent = 'Creando tu audio...';
-  estado.className = 'estado loading';
+  estado.className = 'estado';
   resultado.classList.add('hidden');
 
   try {
@@ -338,9 +337,9 @@ btn.addEventListener('click', async () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        texto,
-        voz,
-        duracion: duracionRaw ? parseFloat(duracionRaw) : null
+        texto: texto,
+        voz: selectVoz.value,
+        duracion: document.getElementById('duracion').value || null
       })
     });
 
@@ -351,16 +350,55 @@ btn.addEventListener('click', async () => {
     descargar.href = data.url;
     descargar.download = 'narria-' + data.filename;
     resultado.classList.remove('hidden');
-    estado.textContent = '✅ ¡Listo! Reproduce o descarga.';
+    estado.textContent = '✅ ¡Listo!';
     estado.className = 'estado success';
   } catch (e) {
     estado.textContent = '❌ ' + e.message;
     estado.className = 'estado error';
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Generar Voz';
+    btnGenerar.disabled = false;
+    btnGenerar.textContent = 'Generar Voz';
   }
 });
+
+// --- CARGAR LISTA DE DESCARGAS ---
+async function cargarAudios() {
+  const contenedor = document.getElementById('lista-audios');
+  contenedor.innerHTML = '<p style="text-align:center; color:gray;">Cargando audios...</p>';
+  
+  try {
+    const resp = await fetch('/listar_audios');
+    const audios = await resp.json();
+
+    if (audios.length === 0) {
+      contenedor.innerHTML = `
+        <div class="empty-state">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+          <p>Aún no has generado ningún audio.</p>
+        </div>`;
+      return;
+    }
+
+    let html = '';
+    audios.forEach(audio => {
+      html += `
+        <div class="audio-card">
+          <div class="audio-card-header">
+            <div>
+              <div class="audio-name">${audio.nombre}</div>
+              <div class="audio-meta">${audio.fecha} • ${audio.tamano}</div>
+            </div>
+            <a href="/audio/${audio.nombre}" download="${audio.nombre}" class="btn-download-small">⬇️</a>
+          </div>
+          <audio controls src="/audio/${audio.nombre}" style="height: 35px;"></audio>
+        </div>
+      `;
+    });
+    contenedor.innerHTML = html;
+  } catch (e) {
+    contenedor.innerHTML = '<p style="text-align:center; color:red;">Error al cargar la lista.</p>';
+  }
+}
 </script>
 </body>
 </html>

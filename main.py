@@ -1,9 +1,14 @@
 import traceback
 import os
 from kivy.app import App
-from kivy.uix.label import Label
+from kivy.uix.image import Image
+from kivy.uix.floatlayout import FloatLayout
+from kivy.core.window import Window
 from kivy.clock import Clock
 from threading import Thread
+
+# Fondo blanco para igualar la pantalla de carga de Android
+Window.clearcolor = (1, 1, 1, 1)
 
 LOG_PATH = '/storage/emulated/0/Download/tts_debug.txt'
 
@@ -31,10 +36,16 @@ class NarrIAApp(App):
             log_msg("Hilo de Flask iniciado.")
             
             Clock.schedule_once(self.show_webview, 4)
-            return Label(text="Cargando NarrIA...")
+            
+            # Mostrar el icono grande en el centro
+            layout = FloatLayout()
+            icono = Image(source='icon.png', size_hint=(None, None), size=(250, 250), pos_hint={'center_x': 0.5, 'center_y': 0.5})
+            layout.add_widget(icono)
+            return layout
+            
         except Exception as e:
             log_msg(f"Error al cargar app.py: {traceback.format_exc()}")
-            return Label(text="Error al cargar. Revisa tts_debug.txt")
+            return Image(source='icon.png')
 
     def show_webview(self, dt):
         log_msg("Intentando abrir WebView...")
