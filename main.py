@@ -27,7 +27,6 @@ class NarrIAApp(App):
             
             def run_flask():
                 try:
-                    # Se agrega threaded=True para evitar bloqueos
                     flask_app.app.run(host='127.0.0.1', port=5000, debug=False, use_reloader=False, threaded=True)
                 except Exception as e:
                     log_msg(f"Error FATAL en Flask: {traceback.format_exc()}")
@@ -49,7 +48,6 @@ class NarrIAApp(App):
     def show_webview(self, dt):
         log_msg("Verificando si Flask responde...")
         try:
-            # Probamos si el servidor Flask responde
             req = urllib.request.urlopen('http://127.0.0.1:5000', timeout=5)
             log_msg(f"Servidor responde con código: {req.getcode()}")
         except Exception as e:
@@ -66,23 +64,11 @@ class NarrIAApp(App):
                     PythonActivity = autoclass('org.kivy.android.PythonActivity')
                     activity = PythonActivity.mActivity
                     WebView = autoclass('android.webkit.WebView')
-                    WebViewClient = autoclass('android.webkit.WebViewClient')
                     
                     webview = WebView(activity)
-                    webview.setBackgroundColor(0xFFF8FAFC)
                     webview.getSettings().setJavaScriptEnabled(True)
                     webview.getSettings().setDomStorageEnabled(True)
-                    webview.getSettings().setAllowFileAccess(True)
                     
-                    # Sensor para saber si la página carga o falla
-                    class MyWebViewClient(WebViewClient):
-                        def onPageFinished(self, view, url):
-                            log_msg(f"PÁGINA CARGADA: {url}")
-                            
-                        def onReceivedError(self, view, errorCode, description, failingUrl):
-                            log_msg(f"ERROR WEBVIEW: {description} (Código {errorCode}) en {failingUrl}")
-                    
-                    webview.setWebViewClient(MyWebViewClient())
                     activity.setContentView(webview)
                     webview.loadUrl("http://127.0.0.1:5000")
                     log_msg("WebView inyectado en pantalla. Esperando carga...")
