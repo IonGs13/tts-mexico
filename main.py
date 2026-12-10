@@ -35,9 +35,9 @@ class NarrIAApp(App):
             Thread(target=run_flask, daemon=True).start()
             log_msg("Hilo de Flask iniciado.")
             
-            Clock.schedule_once(self.show_webview, 4)
+            # Aumentamos a 7 segundos para darle tiempo al servidor
+            Clock.schedule_once(self.show_webview, 7)
             
-            # Mostrar el icono grande en el centro
             layout = FloatLayout()
             icono = Image(source='icon.png', size_hint=(None, None), size=(250, 250), pos_hint={'center_x': 0.5, 'center_y': 0.5})
             layout.add_widget(icono)
@@ -60,9 +60,16 @@ class NarrIAApp(App):
                     activity = PythonActivity.mActivity
                     WebView = autoclass('android.webkit.WebView')
                     webview = WebView(activity)
+                    
+                    # Hacer que el WebView sea opaco y tenga el color de fondo de la app
+                    webview.setBackgroundColor(0xFFF8FAFC)
                     webview.getSettings().setJavaScriptEnabled(True)
-                    webview.loadUrl("http://127.0.0.1:5000")
+                    
+                    # Reemplazar la vista de Kivy por el WebView
                     activity.setContentView(webview)
+                    
+                    # Cargar la URL
+                    webview.loadUrl("http://127.0.0.1:5000")
                     log_msg("WebView abierto exitosamente.")
                 except Exception as e:
                     log_msg(f"Error en create_webview: {traceback.format_exc()}")
