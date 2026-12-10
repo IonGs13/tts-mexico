@@ -15,9 +15,14 @@ else:
     AUDIO_DIR = 'audio'
 os.makedirs(AUDIO_DIR, exist_ok=True)
 
-# Carpeta pública (archivos guardados por el usuario)
-SAVED_DIR = '/storage/emulated/0/NarrIA_list'
-os.makedirs(SAVED_DIR, exist_ok=True)
+# Carpeta pública (archivos guardados). Ahora usamos Descargas que SÍ es accesible
+SAVED_DIR = '/storage/emulated/0/Download/NarrIA_list'
+try:
+    os.makedirs(SAVED_DIR, exist_ok=True)
+except Exception:
+    # Si falla Descargas, usamos la privada de la app como último recurso
+    SAVED_DIR = os.path.join(AUDIO_DIR, 'NarrIA_list')
+    os.makedirs(SAVED_DIR, exist_ok=True)
 
 VOCES_MX = {
     "femenina": "es-MX-DaliaNeural",
@@ -86,17 +91,14 @@ def generate():
 
     return jsonify({'url': f'/audio/{filename}', 'filename': filename})
 
-# Servir audio temporal (para el reproductor principal)
 @app.route('/audio/<filename>')
 def serve_audio(filename):
     return send_from_directory(AUDIO_DIR, filename)
 
-# Servir audio guardado (para la lista de descargas)
 @app.route('/saved_audio/<filename>')
 def serve_saved_audio(filename):
     return send_from_directory(SAVED_DIR, filename)
 
-# Listar SOLO los audios guardados en NarrIA_list
 @app.route('/listar_audios')
 def listar_audios():
     try:
@@ -115,7 +117,6 @@ def listar_audios():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# Guardar archivo
 @app.route('/descargar_mp3', methods=['POST'])
 def descargar_mp3():
     data = request.get_json()
@@ -140,7 +141,6 @@ def descargar_mp3():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# NUEVA RUTA: Borrar caché de archivos temporales
 @app.route('/borrar_cache', methods=['POST'])
 def borrar_cache():
     try:
