@@ -41,12 +41,12 @@ NOMBRES_DIALOGO = {
 }
 
 EXPRESIONES = {
+    "neutral": {"rate": "+0%",  "pitch": "+0Hz"},
     "feliz":   {"rate": "+15%", "pitch": "+5Hz"},
     "triste":  {"rate": "-10%", "pitch": "-10Hz"},
     "enojado": {"rate": "+20%", "pitch": "+10Hz"},
     "calmado": {"rate": "-15%", "pitch": "-5Hz"},
-    "susurro": {"rate": "-20%", "pitch": "-15Hz"},
-    "neutral": {"rate": "+0%",  "pitch": "+0Hz"}
+    "susurro": {"rate": "-20%", "pitch": "-15Hz"}
 }
 
 def extraer_expresiones(texto):
@@ -69,7 +69,7 @@ def generate():
     data = request.get_json()
     texto = data.get('texto', '').strip()
     voz_defecto = data.get('voz', 'femenina')
-    duracion = data.get('duracion')
+    emocion_defecto = data.get('emocion', 'neutral')
 
     if not texto:
         return jsonify({'error': 'Texto vacío'}), 400
@@ -81,6 +81,7 @@ def generate():
         voz_actual = voz_defecto
         texto_actual = linea
         
+        # Buscar si la línea es un diálogo (Nombre: Texto)
         match = re.match(r'^([a-zA-ZáéíóúÁÉÍÓÚñÑ]+)\s*:\s*(.*)$', linea)
         if match:
             nombre_voz = match.group(1).lower()
@@ -89,10 +90,13 @@ def generate():
                 texto_actual = match.group(2)
 
         if not texto_actual: continue
+
+        # Extraer emociones (por si el usuario usa [feliz] en el texto)
         texto_limpio, expresiones = extraer_expresiones(texto_actual)
         if not texto_limpio: continue
 
-        expr = expresiones[0] if expresiones else 'neutral'
+        # Si hay etiqueta en el texto, esa gana. Si no, usamos la emoción del botón.
+        expr = expresiones[0] if expresiones else emocion_defecto
         ajustes = EXPRESIONES.get(expr, EXPRESIONES['neutral'])
         
         fragmentos.append({
@@ -103,7 +107,7 @@ def generate():
         })
 
     if not fragmentos:
-        return jsonify({'error': 'El texto no contiene diálogos válidos'}), 400
+        return jsonify({'error': 'El texto no contiene contenido para leer'}), 400
 
     filename_final = f"{uuid.uuid4().hex[:8]}.mp3"
     filepath_final = os.path.join(AUDIO_DIR, filename_final)
@@ -113,6 +117,7 @@ def generate():
         for i, frag in enumerate(fragmentos):
             temp_filename = f"temp_{uuid.uuid4().hex[:6]}.mp3"
             temp_filepath = os.path.join(AUDIO_DIR, temp_filename)
+            
             asyncio.run(generar_fragmento(frag['texto'], frag['voz'], frag['rate'], frag['pitch'], temp_filepath))
             archivos_temporales.append(temp_filepath)
 
@@ -121,6 +126,7 @@ def generate():
                 with open(temp_file, 'rb') as f_in:
                     f_out.write(f_in.read())
                 os.remove(temp_file)
+
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -154,7 +160,7 @@ def descargar_mp3():
     data = request.get_json()
     filename = data.get('filename')
     nuevo_nombre = data.get('nuevo_nombre', 'audio_narria.mp3')
-    if not filename: return jsonify({'error': 'No se especificó el archivo original'}), 400
+    if not filename: return jsonify({'error': 'No se especificó el archivo'}), 400
 
     nuevo_nombre = re.sub(r'[^\w\s-]', '', nuevo_nombre).strip()
     if not nuevo_nombre.endswith('.mp3'): nuevo_nombre += '.mp3'
@@ -190,11 +196,10 @@ def eliminar_audio():
             os.remove(filepath)
             return jsonify({'success': True})
         else:
-            return jsonify({'error': f'El archivo no existe en {filepath}'}), 404
+            return jsonify({'error': 'El archivo no existe'}), 404
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# NUEVA RUTA: Compartir usando Java Nativo de Android
 @app.route('/compartir_audio', methods=['POST'])
 def compartir_audio():
     data = request.get_json()

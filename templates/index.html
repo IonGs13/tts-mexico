@@ -38,14 +38,12 @@ body {
 
 /* Inicio */
 .text-box { background: #FFF; border: 1px solid var(--border-color); border-radius: 20px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
-.text-box textarea { width: 100%; height: 150px; border: none; background: transparent; font-size: 16px; color: var(--text-main); resize: none; outline: none; line-height: 1.5; }
-.expresiones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.chip { font-size: 0.8rem; padding: 8px 14px; background: rgba(255,255,255,0.8); color: var(--primary); border: 1px solid var(--primary-light); border-radius: 20px; cursor: pointer; font-weight: 600; }
+.text-box textarea { width: 100%; height: 180px; border: none; background: transparent; font-size: 16px; color: var(--text-main); resize: none; outline: none; line-height: 1.5; }
 .controls-row { display: flex; gap: 10px; margin-bottom: 25px; }
 .control-item { flex: 1; background: #FFF; border: 1px solid var(--border-color); border-radius: 15px; padding: 12px 15px; display: flex; flex-direction: column; cursor: pointer; }
 .control-item label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; }
 .control-item .value-display { font-size: 1rem; font-weight: 600; color: var(--text-main); }
-#voz { display: none; }
+
 .btn-primary { width: 100%; background: var(--primary); color: #FFF; border: none; border-radius: 30px; padding: 18px; font-size: 1.1rem; font-weight: 600; cursor: pointer; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); transition: transform 0.1s; }
 .btn-primary:active { transform: scale(0.98); }
 .resultado { background: #FFF; border-radius: 20px; padding: 15px; margin-top: 15px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
@@ -104,7 +102,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 .btn-cancel { background: #F1F5F9; color: var(--text-muted); }
 .btn-confirm { background: var(--primary); color: #FFF; }
 
-/* Modales de Opciones de Audio */
+/* Opciones de Audio */
 .option-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-radius: 15px; margin-bottom: 10px; cursor: pointer; background: #F8FAFC; transition: background 0.2s; }
 .option-item:active { background: #E2E8F0; }
 .option-item svg { width: 24px; height: 24px; color: var(--text-main); }
@@ -114,7 +112,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 .option-item.danger span { color: var(--danger); }
 .option-item.danger:active { background: var(--danger-light); }
 
-/* Modales de Voces */
+/* Listas de Voces y Emociones */
 .voice-option { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; border-radius: 12px; margin-bottom: 8px; background: #F8FAFC; border: 2px solid transparent; cursor: pointer; }
 .voice-option.selected { border-color: var(--primary); background: var(--primary-light); }
 .voice-name { font-size: 0.95rem; font-weight: 600; }
@@ -132,26 +130,18 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
     <div class="text-box">
       <textarea id="texto" placeholder="Escribe aquí...&#10;&#10;💡 Tip: Para diálogos, usa:&#10;Dalia: Hola, ¿cómo estás?&#10;Jorge: Muy bien, gracias."></textarea>
     </div>
-    <div class="expresiones">
-      <span class="chip" data-expr="feliz">[feliz]</span>
-      <span class="chip" data-expr="triste">[triste]</span>
-      <span class="chip" data-expr="enojado">[enojado]</span>
-      <span class="chip" data-expr="calmado">[calmado]</span>
-      <span class="chip" data-expr="susurro">[susurro]</span>
-    </div>
+    
     <div class="controls-row">
       <div class="control-item" id="btn-abrir-voces">
         <label>Voz Principal</label>
         <div class="value-display" id="voz-display">Dalia (MX)</div>
-        <select id="voz">
-          <option value="femenina">Dalia (MX)</option>
-        </select>
       </div>
-      <div class="control-item" style="cursor:default;">
-        <label>Duración</label>
-        <input type="number" id="duracion" min="1" max="120" placeholder="Auto (seg)" style="border:none; background:transparent; font-size:1rem; font-weight:600; outline:none; width:100%;">
+      <div class="control-item" id="btn-abrir-emociones">
+        <label>Emoción Global</label>
+        <div class="value-display" id="emocion-display">Neutral</div>
       </div>
     </div>
+
     <button id="generar" class="btn-primary">Generar Voz</button>
 
     <div id="resultado" class="resultado hidden">
@@ -172,7 +162,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
   <div id="view-ajustes" class="view">
     <div class="header-title"><h1>Ajustes</h1><p>Información y mantenimiento</p></div>
     <div class="settings-card">
-      <h2>NarrIA v1.9</h2>
+      <h2>NarrIA v2.0</h2>
       <p>Genera voces realistas en español de México usando Inteligencia Artificial.</p>
       <div class="settings-divider"></div>
       <p style="text-align:left; margin-bottom:10px;"><strong>Almacenamiento</strong></p>
@@ -201,9 +191,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 <div class="modal-overlay" id="modal-nombre">
   <div class="modal-content">
     <div class="modal-title">Guardar Audio</div>
-    <p style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px;">
-      Se guardará en la carpeta<br><strong>Descargas/NarrIA_list</strong>
-    </p>
+    <p style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px;">Se guardará en la carpeta<br><strong>Descargas/NarrIA_list</strong></p>
     <input type="text" id="input-nombre" class="input-name" placeholder="Nombre del archivo..." autocomplete="off">
     <div class="modal-btns">
       <button class="btn-modal btn-cancel" id="btn-cancelar-nombre">Cancelar</button>
@@ -216,86 +204,65 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
 <div class="modal-overlay" id="modal-opciones-audio">
   <div class="modal-content">
     <div class="modal-title" id="opciones-titulo" style="margin-bottom:20px; word-break:break-all;">Audio.mp3</div>
-    
     <div class="option-item" id="opt-compartir">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
       <span>Compartir</span>
     </div>
-
     <div class="option-item" id="opt-velocidad">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
       <span>Velocidad: <span id="velocidad-actual">1x</span></span>
     </div>
-
     <div class="option-item danger" id="opt-eliminar">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
       <span>Eliminar</span>
     </div>
-
     <div class="modal-btns" style="margin-top: 15px;">
       <button class="btn-modal btn-cancel" id="btn-cerrar-opciones">Cancelar</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL VOCES (LISTA COMPLETA) -->
+<!-- MODAL VOCES -->
 <div class="modal-overlay" id="voice-modal">
   <div class="modal-content">
     <div class="modal-title">Selecciona una voz</div>
-    
-    <div class="voice-option selected" data-value="femenina" data-name="Dalia (MX)">
-      <div><div class="voice-name">Dalia</div><div class="voice-desc">México - Femenina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="masculina" data-name="Jorge (MX)">
-      <div><div class="voice-name">Jorge</div><div class="voice-desc">México - Masculina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="espana_f" data-name="Elvira (ES)">
-      <div><div class="voice-name">Elvira</div><div class="voice-desc">España - Femenina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="espana_m" data-name="Alvaro (ES)">
-      <div><div class="voice-name">Alvaro</div><div class="voice-desc">España - Masculina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="colombia_f" data-name="Salomé (CO)">
-      <div><div class="voice-name">Salomé</div><div class="voice-desc">Colombia - Femenina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="argentina_m" data-name="Tomás (AR)">
-      <div><div class="voice-name">Tomás</div><div class="voice-desc">Argentina - Masculina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="peru_f" data-name="Camila (PE)">
-      <div><div class="voice-name">Camila</div><div class="voice-desc">Perú - Femenina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="chile_f" data-name="Catalina (CL)">
-      <div><div class="voice-name">Catalina</div><div class="voice-desc">Chile - Femenina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="venezuela_f" data-name="Paola (VE)">
-      <div><div class="voice-name">Paola</div><div class="voice-desc">Venezuela - Femenina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
-    <div class="voice-option" data-value="usa_f" data-name="Paloma (US)">
-      <div><div class="voice-name">Paloma</div><div class="voice-desc">EE.UU. - Femenina</div></div>
-      <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-    </div>
+    <div class="voice-option selected" data-value="femenina" data-name="Dalia (MX)"><div><div class="voice-name">Dalia</div><div class="voice-desc">México - Femenina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="masculina" data-name="Jorge (MX)"><div><div class="voice-name">Jorge</div><div class="voice-desc">México - Masculina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="espana_f" data-name="Elvira (ES)"><div><div class="voice-name">Elvira</div><div class="voice-desc">España - Femenina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="espana_m" data-name="Alvaro (ES)"><div><div class="voice-name">Alvaro</div><div class="voice-desc">España - Masculina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="colombia_f" data-name="Salomé (CO)"><div><div class="voice-name">Salomé</div><div class="voice-desc">Colombia - Femenina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="argentina_m" data-name="Tomás (AR)"><div><div class="voice-name">Tomás</div><div class="voice-desc">Argentina - Masculina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="peru_f" data-name="Camila (PE)"><div><div class="voice-name">Camila</div><div class="voice-desc">Perú - Femenina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="chile_f" data-name="Catalina (CL)"><div><div class="voice-name">Catalina</div><div class="voice-desc">Chile - Femenina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="venezuela_f" data-name="Paola (VE)"><div><div class="voice-name">Paola</div><div class="voice-desc">Venezuela - Femenina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="usa_f" data-name="Paloma (US)"><div><div class="voice-name">Paloma</div><div class="voice-desc">EE.UU. - Femenina</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+  </div>
+</div>
 
+<!-- MODAL EMOCIONES -->
+<div class="modal-overlay" id="emotion-modal">
+  <div class="modal-content">
+    <div class="modal-title">Selecciona una emoción</div>
+    <div class="voice-option selected" data-value="neutral" data-name="Neutral"><div><div class="voice-name">Neutral</div><div class="voice-desc">Tono natural</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="feliz" data-name="Feliz"><div><div class="voice-name">Feliz</div><div class="voice-desc">Alegre y enérgico</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="triste" data-name="Triste"><div><div class="voice-name">Triste</div><div class="voice-desc">Melancólico y lento</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="enojado" data-name="Enojado"><div><div class="voice-name">Enojado</div><div class="voice-desc">Fuerte y rápido</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="calmado" data-name="Calmado"><div><div class="voice-name">Calmado</div><div class="voice-desc">Suave y relajado</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+    <div class="voice-option" data-value="susurro" data-name="Susurro"><div><div class="voice-name">Susurro</div><div class="voice-desc">Voz baja y misteriosa</div></div><svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
   </div>
 </div>
 
 <script>
 const textoArea = document.getElementById('texto');
-const selectVoz = document.getElementById('voz');
-const vozDisplay = document.getElementById('voz-display');
 const btnGenerar = document.getElementById('generar');
 const estado = document.getElementById('estado');
 const resultado = document.getElementById('resultado');
 const player = document.getElementById('player');
 const btnDescargar = document.getElementById('btn-descargar');
+
+// Variables GLOBALES (Solucionan el bug de la voz)
+let vozSeleccionada = "femenina"; 
+let emocionSeleccionada = "neutral";
 
 let audioSeleccionado = null;
 let elementoAudioSeleccionado = null;
@@ -323,24 +290,27 @@ navs['ajustes'].btn.addEventListener('click', () => cambiarVista('ajustes'));
 const voiceModal = document.getElementById('voice-modal');
 document.getElementById('btn-abrir-voces').addEventListener('click', () => voiceModal.classList.add('active'));
 voiceModal.addEventListener('click', (e) => { if (e.target === voiceModal) voiceModal.classList.remove('active'); });
-document.querySelectorAll('.voice-option').forEach(opcion => {
+document.querySelectorAll('#voice-modal .voice-option').forEach(opcion => {
   opcion.addEventListener('click', () => {
-    document.querySelectorAll('.voice-option').forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll('#voice-modal .voice-option').forEach(o => o.classList.remove('selected'));
     opcion.classList.add('selected');
-    selectVoz.value = opcion.dataset.value;
-    vozDisplay.textContent = opcion.dataset.name;
+    vozSeleccionada = opcion.dataset.value; // Guardamos en la variable global
+    document.getElementById('voz-display').textContent = opcion.dataset.name;
     setTimeout(() => voiceModal.classList.remove('active'), 150);
   });
 });
 
-// --- CHIPS ---
-document.querySelectorAll('.chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    const expr = '[' + chip.dataset.expr + '] ';
-    const pos = textoArea.selectionStart;
-    textoArea.value = textoArea.value.slice(0, pos) + expr + textoArea.value.slice(pos);
-    textoArea.focus();
-    textoArea.selectionStart = textoArea.selectionEnd = pos + expr.length;
+// --- MODAL EMOCIONES ---
+const emotionModal = document.getElementById('emotion-modal');
+document.getElementById('btn-abrir-emociones').addEventListener('click', () => emotionModal.classList.add('active'));
+emotionModal.addEventListener('click', (e) => { if (e.target === emotionModal) emotionModal.classList.remove('active'); });
+document.querySelectorAll('#emotion-modal .voice-option').forEach(opcion => {
+  opcion.addEventListener('click', () => {
+    document.querySelectorAll('#emotion-modal .voice-option').forEach(o => o.classList.remove('selected'));
+    opcion.classList.add('selected');
+    emocionSeleccionada = opcion.dataset.value; // Guardamos en la variable global
+    document.getElementById('emocion-display').textContent = opcion.dataset.name;
+    setTimeout(() => emotionModal.classList.remove('active'), 150);
   });
 });
 
@@ -359,7 +329,11 @@ btnGenerar.addEventListener('click', async () => {
     const resp = await fetch('/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ texto, voz: selectVoz.value, duracion: document.getElementById('duracion').value || null })
+      body: JSON.stringify({ 
+        texto: texto, 
+        voz: vozSeleccionada, 
+        emocion: emocionSeleccionada
+      })
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Error desconocido');
@@ -460,20 +434,17 @@ document.getElementById('btn-cerrar-opciones').addEventListener('click', () => {
   modalOpciones.classList.remove('active');
 });
 
-// --- COMPARTIR AUDIO (Usando el servidor nativo de Android) ---
+// --- COMPARTIR AUDIO ---
 document.getElementById('opt-compartir').addEventListener('click', async () => {
   if (!audioSeleccionado) return;
-  
   try {
     const resp = await fetch('/compartir_audio', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ filename: audioSeleccionado })
     });
-    
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Error al compartir');
-    
     modalOpciones.classList.remove('active');
   } catch (error) {
     alert('Error al compartir: ' + error.message);
@@ -483,12 +454,10 @@ document.getElementById('opt-compartir').addEventListener('click', async () => {
 // --- CAMBIAR VELOCIDAD ---
 document.getElementById('opt-velocidad').addEventListener('click', () => {
   if (!elementoAudioSeleccionado) return;
-
   let rate = elementoAudioSeleccionado.playbackRate;
   if (rate === 1) rate = 1.5;
   else if (rate === 1.5) rate = 2;
   else rate = 1;
-
   elementoAudioSeleccionado.playbackRate = rate;
   velocidadActualSpan.textContent = rate + 'x';
 });
@@ -496,22 +465,18 @@ document.getElementById('opt-velocidad').addEventListener('click', () => {
 // --- ELIMINAR AUDIO ---
 document.getElementById('opt-eliminar').addEventListener('click', async () => {
   if (!audioSeleccionado) return;
-
   const confirmar = confirm(`¿Estás seguro de que quieres eliminar permanentemente "${audioSeleccionado}"?`);
   if (!confirmar) return;
-
   try {
     const resp = await fetch('/eliminar_audio', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ filename: audioSeleccionado })
     });
-    
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Error al eliminar');
-
     modalOpciones.classList.remove('active');
-    cargarAudios(); // Recargar la lista
+    cargarAudios();
   } catch (error) {
     alert('Error al eliminar: ' + error.message);
   }
