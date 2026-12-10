@@ -5,7 +5,6 @@ from kivy.uix.label import Label
 from kivy.clock import Clock
 from threading import Thread
 
-# Ruta donde guardaremos el registro de errores
 LOG_PATH = '/storage/emulated/0/Download/tts_debug.txt'
 
 def log_msg(msg):
@@ -15,9 +14,9 @@ def log_msg(msg):
     except:
         pass
 
-class TTSApp(App):
+class NarrIAApp(App):
     def build(self):
-        log_msg("--- INICIANDO APP ---")
+        log_msg("--- INICIANDO NARRIA ---")
         try:
             import app as flask_app
             log_msg("app.py importado correctamente.")
@@ -32,7 +31,7 @@ class TTSApp(App):
             log_msg("Hilo de Flask iniciado.")
             
             Clock.schedule_once(self.show_webview, 4)
-            return Label(text="Cargando TTS...")
+            return Label(text="Cargando NarrIA...")
         except Exception as e:
             log_msg(f"Error al cargar app.py: {traceback.format_exc()}")
             return Label(text="Error al cargar. Revisa tts_debug.txt")
@@ -63,6 +62,6 @@ class TTSApp(App):
 
 if __name__ == '__main__':
     try:
-        TTSApp().run()
+        NarrIAApp().run()
     except Exception as e:
         log_msg(f"Error FATAL: {traceback.format_exc()}")

@@ -35,7 +35,6 @@ def extraer_expresiones(texto):
     return texto_limpio, expresiones
 
 async def generar_mp3(texto, voz, rate, pitch, salida):
-    # IMPORTANTE: Importar edge_tts aquí adentro para que la app no se cierre al abrir
     import edge_tts
     communicate = edge_tts.Communicate(texto, voz, rate=rate, pitch=pitch)
     await communicate.save(salida)
