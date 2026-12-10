@@ -460,29 +460,23 @@ document.getElementById('btn-cerrar-opciones').addEventListener('click', () => {
   modalOpciones.classList.remove('active');
 });
 
-// --- COMPARTIR AUDIO ---
+// --- COMPARTIR AUDIO (Usando el servidor nativo de Android) ---
 document.getElementById('opt-compartir').addEventListener('click', async () => {
   if (!audioSeleccionado) return;
   
   try {
-    const url = window.location.origin + '/saved_audio/' + audioSeleccionado;
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const file = new File([blob], audioSeleccionado, { type: 'audio/mp3' });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        files: [file],
-        title: 'Compartir Audio',
-        text: 'Escucha este audio generado con NarrIA'
-      });
-      modalOpciones.classList.remove('active');
-    } else {
-      alert('Tu dispositivo no soporta compartir archivos directamente desde la app.');
-    }
+    const resp = await fetch('/compartir_audio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: audioSeleccionado })
+    });
+    
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Error al compartir');
+    
+    modalOpciones.classList.remove('active');
   } catch (error) {
-    console.error('Error al compartir:', error);
-    alert('Error al intentar compartir el archivo.');
+    alert('Error al compartir: ' + error.message);
   }
 });
 
@@ -503,7 +497,7 @@ document.getElementById('opt-velocidad').addEventListener('click', () => {
 document.getElementById('opt-eliminar').addEventListener('click', async () => {
   if (!audioSeleccionado) return;
 
-  const confirmar = confirm(`¿Estás seguro de que quieres eliminar permanentemente el archivo "${audioSeleccionado}"?`);
+  const confirmar = confirm(`¿Estás seguro de que quieres eliminar permanentemente "${audioSeleccionado}"?`);
   if (!confirmar) return;
 
   try {
@@ -512,11 +506,12 @@ document.getElementById('opt-eliminar').addEventListener('click', async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ filename: audioSeleccionado })
     });
+    
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Error al eliminar');
 
     modalOpciones.classList.remove('active');
-    cargarAudios();
+    cargarAudios(); // Recargar la lista
   } catch (error) {
     alert('Error al eliminar: ' + error.message);
   }
