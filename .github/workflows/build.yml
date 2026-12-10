@@ -44,5 +44,5 @@ jobs:
       - name: Subir el APK
         uses: actions/upload-artifact@v4
         with:
-          name: TTS-Mexico-APK
+          name: NarrIA-APK
           path: bin/*.apk
