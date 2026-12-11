@@ -19,6 +19,30 @@ def log_msg(msg):
         pass
 
 class NarrIAApp(App):
+    def on_start(self):
+        # Pedir permiso de "Acceso a todos los archivos" al iniciar
+        try:
+            from android.runnable import run_on_ui_thread
+            from jnius import autoclass
+            
+            @run_on_ui_thread
+            def request_perm():
+                Environment = autoclass('android.os.Environment')
+                if not Environment.isExternalStorageManager():
+                    Settings = autoclass('android.provider.Settings')
+                    Uri = autoclass('android.net.Uri')
+                    Intent = autoclass('android.content.Intent')
+                    PythonActivity = autoclass('org.kivy.android.PythonActivity')
+                    
+                    intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+                    intent.setData(Uri.parse("package:" + PythonActivity.getPackageName()))
+                    PythonActivity.mActivity.startActivity(intent)
+                    log_msg("Solicitando permiso de almacenamiento total...")
+            
+            request_perm()
+        except Exception as e:
+            log_msg(f"Error al pedir permisos: {str(e)}")
+
     def build(self):
         log_msg("--- INICIANDO NARRIA ---")
         try:

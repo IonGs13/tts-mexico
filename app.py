@@ -81,7 +81,6 @@ def generate():
         voz_actual = voz_defecto
         texto_actual = linea
         
-        # Buscar si la línea es un diálogo (Nombre: Texto)
         match = re.match(r'^([a-zA-ZáéíóúÁÉÍÓÚñÑ]+)\s*:\s*(.*)$', linea)
         if match:
             nombre_voz = match.group(1).lower()
@@ -90,12 +89,9 @@ def generate():
                 texto_actual = match.group(2)
 
         if not texto_actual: continue
-
-        # Extraer emociones (por si el usuario usa [feliz] en el texto)
         texto_limpio, expresiones = extraer_expresiones(texto_actual)
         if not texto_limpio: continue
 
-        # Si hay etiqueta en el texto, esa gana. Si no, usamos la emoción del botón.
         expr = expresiones[0] if expresiones else emocion_defecto
         ajustes = EXPRESIONES.get(expr, EXPRESIONES['neutral'])
         
@@ -107,7 +103,7 @@ def generate():
         })
 
     if not fragmentos:
-        return jsonify({'error': 'El texto no contiene contenido para leer'}), 400
+        return jsonify({'error': 'El texto no contiene diálogos válidos'}), 400
 
     filename_final = f"{uuid.uuid4().hex[:8]}.mp3"
     filepath_final = os.path.join(AUDIO_DIR, filename_final)
@@ -117,7 +113,6 @@ def generate():
         for i, frag in enumerate(fragmentos):
             temp_filename = f"temp_{uuid.uuid4().hex[:6]}.mp3"
             temp_filepath = os.path.join(AUDIO_DIR, temp_filename)
-            
             asyncio.run(generar_fragmento(frag['texto'], frag['voz'], frag['rate'], frag['pitch'], temp_filepath))
             archivos_temporales.append(temp_filepath)
 
@@ -126,7 +121,6 @@ def generate():
                 with open(temp_file, 'rb') as f_in:
                     f_out.write(f_in.read())
                 os.remove(temp_file)
-
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -188,7 +182,8 @@ def borrar_cache():
 def eliminar_audio():
     data = request.get_json()
     filename = data.get('filename')
-    if not filename: return jsonify({'error': 'No se especificó el archivo'}), 400
+    if not filename: 
+        return jsonify({'error': 'No se especificó el archivo'}), 400
     
     filepath = os.path.join(SAVED_DIR, filename)
     try:
@@ -196,7 +191,9 @@ def eliminar_audio():
             os.remove(filepath)
             return jsonify({'success': True})
         else:
-            return jsonify({'error': 'El archivo no existe'}), 404
+            return jsonify({'error': 'El archivo ya no existe o no se encontró'}), 404
+    except PermissionError:
+        return jsonify({'error': 'Android bloqueó el borrado. Debes activar el permiso de "Acceso a todos los archivos" en los ajustes de tu teléfono.'}), 403
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

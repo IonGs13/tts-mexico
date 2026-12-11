@@ -175,7 +175,7 @@ audio { width: 100%; margin-bottom: 12px; outline: none; }
   <div id="view-ajustes" class="view">
     <div class="header-title"><h1>Ajustes</h1><p>Información y mantenimiento</p></div>
     <div class="settings-card" style="background:#FFF; border-radius:20px; padding:20px; text-align:center;">
-      <h2 style="color:var(--primary); margin-bottom:10px;">NarrIA v2.1</h2>
+      <h2 style="color:var(--primary); margin-bottom:10px;">NarrIA v2.2</h2>
       <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:15px;">Genera voces realistas en español usando Inteligencia Artificial.</p>
       <div style="height:1px; background:var(--border-color); margin:15px 0;"></div>
       <p style="text-align:left; margin-bottom:10px;"><strong>Almacenamiento</strong></p>
@@ -362,14 +362,14 @@ btnGenerar.addEventListener('click', async () => {
   }
 });
 
-// --- GUARDAR AUDIO (BLINDADO CON ALERTAS) ---
+// --- GUARDAR AUDIO ---
 btnDescargar.addEventListener('click', () => {
   if (btnDescargar.dataset.filename) {
     document.getElementById('input-nombre').value = 'Narria_audio';
     document.getElementById('modal-nombre').classList.add('active');
     setTimeout(() => document.getElementById('input-nombre').focus(), 300);
   } else {
-    alert("Error: El archivo de audio no está listo. Por favor, genera el audio de nuevo.");
+    alert("Error: El archivo de audio no está listo. Genera el audio de nuevo.");
   }
 });
 
@@ -380,7 +380,7 @@ document.getElementById('btn-guardar-nombre').addEventListener('click', async ()
   const filename = btnDescargar.dataset.filename;
   
   if (!nuevoNombre) { alert("Por favor, escribe un nombre."); return; }
-  if (!filename) { alert("Error interno: No se encontró el archivo original. Intenta generar el audio de nuevo."); document.getElementById('modal-nombre').classList.remove('active'); return; }
+  if (!filename) { alert("Error interno: No se encontró el archivo original."); document.getElementById('modal-nombre').classList.remove('active'); return; }
 
   const btnGuardar = document.getElementById('btn-guardar-nombre');
   btnGuardar.textContent = 'Guardando...';
@@ -470,7 +470,13 @@ document.getElementById('opt-velocidad').addEventListener('click', () => {
 
 document.getElementById('opt-eliminar').addEventListener('click', async () => {
   if (!audioSeleccionado) return;
-  if (elementoAudioSeleccionado) elementoAudioSeleccionado.pause();
+
+  // PAUSAR Y LIBERAR EL AUDIO ANTES DE BORRAR
+  if (elementoAudioSeleccionado) {
+      elementoAudioSeleccionado.pause();
+      elementoAudioSeleccionado.src = "";
+      elementoAudioSeleccionado.load();
+  }
 
   const confirmar = confirm(`¿Estás seguro de que quieres eliminar permanentemente "${audioSeleccionado}"?`);
   if (!confirmar) return;
@@ -482,11 +488,13 @@ document.getElementById('opt-eliminar').addEventListener('click', async () => {
       body: JSON.stringify({ filename: audioSeleccionado })
     });
     const data = await resp.json();
+    
     if (!resp.ok) throw new Error(data.error || 'Error al eliminar');
+    
     modalOpciones.classList.remove('active');
     cargarAudios(); 
   } catch (error) {
-    alert('No se pudo eliminar: ' + error.message);
+    alert('No se pudo eliminar:\n' + error.message);
   }
 });
 
