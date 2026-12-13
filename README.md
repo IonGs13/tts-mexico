@@ -7,7 +7,7 @@ Escribe un texto, elige voz y emoción, y NarrIA genera el audio en MP3 con edge
 ## Funciones
 
 - 10 voces en español: México, España, Colombia, Argentina, Perú, Chile, Venezuela y Estados Unidos.
-- Emociones: neutral, feliz, triste, enojado, calmado y susurro, con etiquetas como `[feliz]` en el texto.
+- Emociones: neutral, feliz, triste, enojado, calmado y susurro, con etiquetas como `[feliz]` en el texto. Cada etiqueta manda en el pedazo que sigue, `[susurro]` baja el volumen y `[pausa]` mete medio segundo de silencio. También entiende etiquetas en inglés como `[whisper]`.
 - Modo diálogo: una voz por línea, por ejemplo `Dalia: Hola` y `Jorge: Hola, ¿qué tal?`.
 - Guarda tus audios en `Descargas/NarrIA_list` para escucharlos, compartirlos o borrarlos desde la app.
 

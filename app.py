@@ -5,6 +5,7 @@ import uuid
 import os
 import time
 import shutil
+import base64
 
 app = Flask(__name__)
 
@@ -41,13 +42,89 @@ NOMBRES_DIALOGO = {
 }
 
 EXPRESIONES = {
-    "neutral": {"rate": "+0%",  "pitch": "+0Hz"},
-    "feliz":   {"rate": "+15%", "pitch": "+5Hz"},
-    "triste":  {"rate": "-10%", "pitch": "-10Hz"},
-    "enojado": {"rate": "+20%", "pitch": "+10Hz"},
-    "calmado": {"rate": "-15%", "pitch": "-5Hz"},
-    "susurro": {"rate": "-20%", "pitch": "-15Hz"}
+    "neutral": {"rate": "+0%",  "pitch": "+0Hz",  "volume": "+0%"},
+    "feliz":   {"rate": "+15%", "pitch": "+5Hz",  "volume": "+5%"},
+    "triste":  {"rate": "-10%", "pitch": "-10Hz", "volume": "-10%"},
+    "enojado": {"rate": "+20%", "pitch": "+10Hz", "volume": "+15%"},
+    "calmado": {"rate": "-15%", "pitch": "-5Hz",  "volume": "-10%"},
+    "susurro": {"rate": "-20%", "pitch": "-15Hz", "volume": "-45%"}
 }
+
+# Etiquetas en ingles (como las del guion de Memo) -> emocion de NarrIA.
+# Las que no estan aqui se quitan del texto y no se leen en voz alta.
+ALIAS_EXPRESIONES = {
+    "whisper": "susurro", "happy": "feliz", "sad": "triste",
+    "angry": "enojado", "calm": "calmado", "thoughtful": "calmado",
+    "encouraging": "feliz", "energetic": "feliz", "serious": "calmado",
+}
+ETIQUETAS_PAUSA = {"pausa", "pause", "short pause", "pausa corta"}
+
+# Medio segundo de silencio en MP3 (24 kHz, igual que edge-tts) para [pausa].
+SILENCIO_MP3 = base64.b64decode(
+"""SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMgAAAAAAAAAAAAAA//OEwAAAAAAAAAAA
+AEluZm8AAAAPAAAAFwAADbAAGBgYGCMjIyMtLS0tLTg4ODhCQkJCTU1NTU1XV1dXYmJiYmxsbGxs
+d3d3d4GBgYGMjIyMjJaWlpahoaGhq6urq6u2tra2wMDAwMvLy8vL1dXV1eDg4ODq6urq6vX19fX/
+////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQCoAAAAAAAAA2wHvPj5AAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAA//NkxAAAAANIAAAAAExBTUVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVV
+VVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVV
+VVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAA
+AFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANI
+AAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwA
+AANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//Nk
+xHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4x
+MDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1F
+My4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVM
+QU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVV
+VVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NkxHwAAANIAAAAAFVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVV"""
+)
 
 def extraer_expresiones(texto):
     patron = r'\[(\w+)\]'
@@ -55,9 +132,36 @@ def extraer_expresiones(texto):
     texto_limpio = re.sub(patron, '', texto).strip()
     return texto_limpio, expresiones
 
-async def generar_fragmento(texto, voz_id, rate, pitch, salida):
+
+def partir_por_etiquetas(texto, emocion_defecto):
+    """Parte una linea en pedazos segun sus etiquetas [emocion] y [pausa].
+
+    Devuelve lista de (texto, emocion) y (None, 'pausa') para silencios.
+    Las etiquetas desconocidas se quitan y nunca se leen en voz alta.
+    """
+    pedazos = []
+    emocion_actual = emocion_defecto
+    posicion = 0
+    for m in re.finditer(r'\[([^\]]+)\]', texto):
+        antes = texto[posicion:m.start()].strip()
+        if antes:
+            pedazos.append((antes, emocion_actual))
+        etiqueta = m.group(1).strip().lower()
+        if etiqueta in ETIQUETAS_PAUSA:
+            pedazos.append((None, 'pausa'))
+        elif etiqueta in EXPRESIONES:
+            emocion_actual = etiqueta
+        elif etiqueta in ALIAS_EXPRESIONES:
+            emocion_actual = ALIAS_EXPRESIONES[etiqueta]
+        posicion = m.end()
+    resto = texto[posicion:].strip()
+    if resto:
+        pedazos.append((resto, emocion_actual))
+    return pedazos
+
+async def generar_fragmento(texto, voz_id, rate, pitch, salida, volume='+0%'):
     import edge_tts
-    communicate = edge_tts.Communicate(texto, voz_id, rate=rate, pitch=pitch)
+    communicate = edge_tts.Communicate(texto, voz_id, rate=rate, pitch=pitch, volume=volume)
     await communicate.save(salida)
 
 
@@ -108,18 +212,18 @@ def generate():
                 texto_actual = match.group(2)
 
         if not texto_actual: continue
-        texto_limpio, expresiones = extraer_expresiones(texto_actual)
-        if not texto_limpio: continue
-
-        expr = expresiones[0] if expresiones else emocion_defecto
-        ajustes = EXPRESIONES.get(expr, EXPRESIONES['neutral'])
-        
-        fragmentos.append({
-            'texto': texto_limpio,
-            'voz': VOCES_DISPONIBLES.get(voz_actual, VOCES_DISPONIBLES['femenina']),
-            'rate': ajustes['rate'],
-            'pitch': ajustes['pitch']
-        })
+        for pedazo, expr in partir_por_etiquetas(texto_actual, emocion_defecto):
+            if expr == 'pausa':
+                fragmentos.append({'silencio': True})
+                continue
+            ajustes = EXPRESIONES.get(expr, EXPRESIONES['neutral'])
+            fragmentos.append({
+                'texto': pedazo,
+                'voz': VOCES_DISPONIBLES.get(voz_actual, VOCES_DISPONIBLES['femenina']),
+                'rate': ajustes['rate'],
+                'pitch': ajustes['pitch'],
+                'volume': ajustes['volume']
+            })
 
     if not fragmentos:
         return jsonify({'error': 'El texto no contiene diálogos válidos'}), 400
@@ -132,7 +236,11 @@ def generate():
         for i, frag in enumerate(fragmentos):
             temp_filename = f"temp_{uuid.uuid4().hex[:6]}.mp3"
             temp_filepath = os.path.join(AUDIO_DIR, temp_filename)
-            asyncio.run(generar_fragmento(frag['texto'], frag['voz'], frag['rate'], frag['pitch'], temp_filepath))
+            if frag.get('silencio'):
+                with open(temp_filepath, 'wb') as f_sil:
+                    f_sil.write(SILENCIO_MP3)
+            else:
+                asyncio.run(generar_fragmento(frag['texto'], frag['voz'], frag['rate'], frag['pitch'], temp_filepath, frag['volume']))
             archivos_temporales.append(temp_filepath)
 
         with open(filepath_final, 'wb') as f_out:
