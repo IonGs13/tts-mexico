@@ -1,5 +1,12 @@
 name: Build APK
-on: [push]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-android:
@@ -7,6 +14,15 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Cache de Buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: buildozer-
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -38,7 +54,6 @@ jobs:
       - name: Construir el APK con Buildozer
         run: |
           export PATH=$PATH:~/.local/bin
-          rm -rf .buildozer
           buildozer -v android debug
 
       - name: Subir el APK
