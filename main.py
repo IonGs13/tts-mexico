@@ -58,7 +58,8 @@ class NarrIAApp(App):
             Thread(target=run_flask, daemon=True).start()
             log_msg("Hilo de Flask iniciado.")
             
-            Clock.schedule_once(self.show_webview, 8)
+            self._espera_servidor = 0
+            Clock.schedule_interval(self.esperar_servidor, 0.5)
             
             layout = FloatLayout()
             icono = Image(source='icon.png', size_hint=(None, None), size=(250, 250), pos_hint={'center_x': 0.5, 'center_y': 0.5})
@@ -69,14 +70,21 @@ class NarrIAApp(App):
             log_msg(f"Error al cargar app.py: {traceback.format_exc()}")
             return Image(source='icon.png')
 
-    def show_webview(self, dt):
-        log_msg("Verificando si Flask responde...")
+    def esperar_servidor(self, dt):
+        # Revisa cada medio segundo y abre en cuanto Flask responda.
+        # Maximo 30 intentos (15 segundos); despues abre de todos modos.
+        self._espera_servidor += 1
         try:
-            req = urllib.request.urlopen('http://127.0.0.1:5000', timeout=5)
+            req = urllib.request.urlopen('http://127.0.0.1:5000', timeout=2)
             log_msg(f"Servidor responde con código: {req.getcode()}")
         except Exception as e:
+            if self._espera_servidor < 30:
+                return True
             log_msg(f"ADVERTENCIA: El servidor no responde: {e}")
+        self.show_webview(0)
+        return False
 
+    def show_webview(self, dt):
         log_msg("Intentando abrir WebView...")
         try:
             from android.runnable import run_on_ui_thread

@@ -141,6 +141,11 @@ def generate():
                     f_out.write(f_in.read())
                 os.remove(temp_file)
     except Exception as e:
+        for temp_file in archivos_temporales:
+            try: os.remove(temp_file)
+            except OSError: pass
+        try: os.remove(filepath_final)
+        except OSError: pass
         return jsonify({'error': str(e)}), 500
 
     return jsonify({'url': f'/audio/{filename_final}', 'filename': filename_final})
