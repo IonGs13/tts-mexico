@@ -60,6 +60,25 @@ async def generar_fragmento(texto, voz_id, rate, pitch, salida):
     communicate = edge_tts.Communicate(texto, voz_id, rate=rate, pitch=pitch)
     await communicate.save(salida)
 
+
+def ruta_segura(carpeta, filename):
+    """Devuelve la ruta solo si filename es un .mp3 simple dentro de carpeta.
+
+    Rechaza diagonales, '..' y cualquier intento de salir de la carpeta,
+    para que borrar/compartir/descargar nunca toquen archivos de fuera.
+    """
+    if not filename or not isinstance(filename, str):
+        return None
+    if filename != os.path.basename(filename):
+        return None
+    if not re.fullmatch(r'[\w\s\-\(\)]+\.mp3', filename, flags=re.IGNORECASE):
+        return None
+    base = os.path.realpath(carpeta)
+    ruta = os.path.realpath(os.path.join(base, filename))
+    if os.path.commonpath([base, ruta]) != base:
+        return None
+    return ruta
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -151,7 +170,7 @@ def listar_audios():
 
 @app.route('/descargar_mp3', methods=['POST'])
 def descargar_mp3():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     filename = data.get('filename')
     nuevo_nombre = data.get('nuevo_nombre', 'audio_narria.mp3')
     if not filename: return jsonify({'error': 'No se especificó el archivo'}), 400
@@ -159,11 +178,13 @@ def descargar_mp3():
     nuevo_nombre = re.sub(r'[^\w\s-]', '', nuevo_nombre).strip()
     if not nuevo_nombre.endswith('.mp3'): nuevo_nombre += '.mp3'
 
-    origen = os.path.join(AUDIO_DIR, filename)
+    origen = ruta_segura(AUDIO_DIR, filename)
+    if not origen: return jsonify({'error': 'Nombre de archivo no válido'}), 400
     if not os.path.exists(origen): return jsonify({'error': 'El archivo original no existe'}), 404
 
     try:
-        ruta_destino = os.path.join(SAVED_DIR, nuevo_nombre)
+        ruta_destino = ruta_segura(SAVED_DIR, nuevo_nombre)
+        if not ruta_destino: return jsonify({'error': 'Nombre de archivo no válido'}), 400
         shutil.copy(origen, ruta_destino)
         return jsonify({'success': True, 'ruta': ruta_destino})
     except Exception as e:
@@ -180,12 +201,14 @@ def borrar_cache():
 
 @app.route('/eliminar_audio', methods=['POST'])
 def eliminar_audio():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     filename = data.get('filename')
-    if not filename: 
+    if not filename:
         return jsonify({'error': 'No se especificó el archivo'}), 400
-    
-    filepath = os.path.join(SAVED_DIR, filename)
+
+    filepath = ruta_segura(SAVED_DIR, filename)
+    if not filepath:
+        return jsonify({'error': 'Nombre de archivo no válido'}), 400
     try:
         if os.path.exists(filepath):
             os.remove(filepath)
@@ -199,9 +222,11 @@ def eliminar_audio():
 
 @app.route('/compartir_audio', methods=['POST'])
 def compartir_audio():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     filename = data.get('filename')
-    filepath = os.path.join(SAVED_DIR, filename)
+    filepath = ruta_segura(SAVED_DIR, filename)
+    if not filepath:
+        return jsonify({'error': 'Nombre de archivo no válido'}), 400
 
     if not os.path.exists(filepath):
         return jsonify({'error': 'Archivo no encontrado'}), 404
