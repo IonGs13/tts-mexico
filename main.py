@@ -4,11 +4,14 @@ import urllib.request
 from kivy.app import App
 from kivy.uix.image import Image
 from kivy.uix.floatlayout import FloatLayout
+from kivy.uix.widget import Widget
+from kivy.graphics import Color, Line, RoundedRectangle
 from kivy.core.window import Window
 from kivy.clock import Clock
 from threading import Thread
 
-Window.clearcolor = (1, 1, 1, 1)
+# Fondo claro igual que la interfaz de NarrIA (azul-gris muy suave)
+Window.clearcolor = (0.949, 0.969, 1, 1)
 LOG_PATH = '/storage/emulated/0/Download/tts_debug.txt'
 
 def log_msg(msg):
@@ -17,6 +20,33 @@ def log_msg(msg):
             f.write(str(msg) + '\n')
     except:
         pass
+
+
+class LogoNarrIA(Widget):
+    """Logo de NarrIA dibujado en azul sobre el fondo claro de la interfaz.
+
+    Circulo con barras de sonido, chiquito y al centro, sin fondo negro.
+    """
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.bind(size=self.dibujar, pos=self.dibujar)
+
+    def dibujar(self, *args):
+        self.canvas.clear()
+        lado = min(self.width, self.height) * 0.34
+        cx, cy = self.center_x, self.center_y
+        radio = lado / 2
+        with self.canvas:
+            Color(0.082, 0.592, 0.949, 1)  # azul de la interfaz
+            Line(circle=(cx, cy, radio), width=max(3, lado * 0.055))
+            for desplazamiento, alto in [(-0.30, 0.14), (-0.15, 0.36), (0, 0.58), (0.15, 0.36), (0.30, 0.14)]:
+                ancho = lado * 0.085
+                alto_px = lado * alto
+                RoundedRectangle(
+                    pos=(cx + desplazamiento * lado - ancho / 2, cy - alto_px / 2),
+                    size=(ancho, alto_px),
+                    radius=[ancho / 2],
+                )
 
 class NarrIAApp(App):
     def on_start(self):
@@ -62,13 +92,12 @@ class NarrIAApp(App):
             Clock.schedule_interval(self.esperar_servidor, 0.5)
             
             layout = FloatLayout()
-            icono = Image(source='icon.png', size_hint=(None, None), size=(250, 250), pos_hint={'center_x': 0.5, 'center_y': 0.5})
-            layout.add_widget(icono)
+            layout.add_widget(LogoNarrIA(size_hint=(1, 1)))
             return layout
             
         except Exception as e:
             log_msg(f"Error al cargar app.py: {traceback.format_exc()}")
-            return Image(source='icon.png')
+            return LogoNarrIA()
 
     def esperar_servidor(self, dt):
         # Revisa cada medio segundo y abre en cuanto Flask responda.
