@@ -27,6 +27,8 @@ android.use_custom_launcher = True
 android.api = 33
 android.ndk = 25b
 android.build_tools_version = 35.0.0
+# Release en APK instalable directo, no AAB de Play Store
+android.release_artifact = apk
 
 android.skip_update = False
 android.accept_sdk_license = True
