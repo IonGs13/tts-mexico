@@ -42,12 +42,12 @@ NOMBRES_DIALOGO = {
 }
 
 EXPRESIONES = {
-    "neutral": {"rate": "+0%",  "pitch": "+0Hz",  "volume": "+0%"},
-    "feliz":   {"rate": "+15%", "pitch": "+5Hz",  "volume": "+5%"},
-    "triste":  {"rate": "-10%", "pitch": "-10Hz", "volume": "-10%"},
-    "enojado": {"rate": "+20%", "pitch": "+10Hz", "volume": "+15%"},
-    "calmado": {"rate": "-15%", "pitch": "-5Hz",  "volume": "-10%"},
-    "susurro": {"rate": "-20%", "pitch": "-15Hz", "volume": "-45%"}
+    "neutral": {"rate": "+0%",  "pitch": "+0Hz", "volume": "+0%"},
+    "feliz":   {"rate": "+6%",  "pitch": "+2Hz", "volume": "+3%"},
+    "triste":  {"rate": "-5%",  "pitch": "-3Hz", "volume": "-5%"},
+    "enojado": {"rate": "+10%", "pitch": "+4Hz", "volume": "+8%"},
+    "calmado": {"rate": "-7%",  "pitch": "-2Hz", "volume": "-5%"},
+    "susurro": {"rate": "-10%", "pitch": "-5Hz", "volume": "-25%"}
 }
 
 # Etiquetas en ingles (como las del guion de Memo) -> emocion de NarrIA.
