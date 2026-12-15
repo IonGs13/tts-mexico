@@ -43,6 +43,7 @@ jobs:
           
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d /tmp/
+          rm -rf $SDK_ROOT/cmdline-tools/latest
           mv /tmp/cmdline-tools $SDK_ROOT/cmdline-tools/latest
           
           mkdir -p $SDK_ROOT/tools/bin
