@@ -51,10 +51,21 @@ jobs:
           yes | $SDK_ROOT/tools/bin/sdkmanager --sdk_root=$SDK_ROOT --licenses > /dev/null 2>&1 || true
           yes | $SDK_ROOT/tools/bin/sdkmanager --sdk_root=$SDK_ROOT "platform-tools" "build-tools;35.0.0" "platforms;android-33" "platforms;android-35" > /dev/null 2>&1 || true
 
+      - name: Sacar la llave fija y subir la version
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > $HOME/studio6.keystore
+          sed -i "s/^version = .*/version = 2.${{ github.run_number }}/" buildozer.spec
+          grep "^version" buildozer.spec
+
       - name: Construir el APK con Buildozer
+        env:
+          P4A_RELEASE_KEYSTORE: /home/runner/studio6.keystore
+          P4A_RELEASE_KEYALIAS: studio6
+          P4A_RELEASE_KEYSTORE_PASSWD: ${{ secrets.KEYSTORE_PASSWORD }}
+          P4A_RELEASE_KEYALIAS_PASSWD: ${{ secrets.KEY_PASSWORD }}
         run: |
           export PATH=$PATH:~/.local/bin
-          buildozer -v android debug
+          buildozer -v android release
 
       - name: Subir el APK
         uses: actions/upload-artifact@v4
